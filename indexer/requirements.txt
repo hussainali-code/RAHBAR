@@ -1,0 +1,7 @@
+chromadb-client==1.0.12
+posthog==5.4.0
+httpx==0.28.1
+pdfplumber==0.11.5
+Pillow==11.1.0
+pytesseract==0.3.13
+beautifulsoup4==4.13.4
