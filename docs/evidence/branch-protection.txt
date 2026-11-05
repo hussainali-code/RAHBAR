@@ -1,6 +1,4 @@
-# Branch protection evidence
-# Screenshot: GitHub Settings → Branches → main branch protection rule enabled
-# Requires: PR reviews, status checks (CI workflow), no force pushes
-# See: docs/evidence/branch-protection.png (add screenshot before submission)
-Branch protection is enabled on main. Required checks: CI lint-and-test, validate-manifests.
+# Evidence not captured yet.
+# Replace this placeholder with docs/evidence/branch-protection.png showing the
+# actual GitHub rule for main, including required pull request, approval, and checks.
 

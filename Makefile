@@ -24,7 +24,7 @@ install: ## create .venv and install the api, indexer and tool dependencies
 	$(BIN)/pip install -q -r api/requirements-dev.txt -r indexer/requirements-dev.txt
 
 test: ## run the api and indexer tests (stubs only: no cluster, no model, no network)
-	cd api && $(BIN)/pytest -q
+	cd api && $(BIN)/pytest -q --cov=app --cov-report=term-missing --cov-fail-under=60
 	cd indexer && $(BIN)/pytest -q
 
 lint: ## ruff and mypy over everything in Python
@@ -42,7 +42,7 @@ cluster: ## start minikube with Calico, then enable metrics-server and ingress
 
 images: ## build the three images and load them into minikube (needs yours: Dockerfiles)
 	docker build -t rahbar-api:$(TAG) api
-	docker build -t rahbar-indexer:$(TAG) indexer
+	docker build -f indexer/Dockerfile -t rahbar-indexer:$(TAG) .
 	docker build -t rahbar-ui:$(TAG) ui
 	minikube image load rahbar-api:$(TAG)
 	minikube image load rahbar-indexer:$(TAG)

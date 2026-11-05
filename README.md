@@ -30,7 +30,9 @@ Indexer Job/CronJob → ChromaDB (write-only path)
 
 ## From a clean clone to an answered question
 
-**Prerequisites:** Docker Desktop, minikube, kubectl, Ollama installed locally.
+**Prerequisites:** Docker Desktop, minikube, kubectl, Ollama, and a Bash-compatible shell
+(WSL or Git Bash on Windows). The indexer downloads public documents from `corpus/sources.yaml`
+when its Job runs; the PDFs stay out of Git and out of the indexer image.
 
 ```bash
 # 1. Clone and install Python deps
@@ -47,36 +49,39 @@ make cluster            # docker driver, Calico CNI, 6 GB RAM, 4 CPUs
 # 4. Build and load the three images
 make images
 
-# 5. Apply Kubernetes manifests
+# 5. Apply the development overlay (stub answers and a dummy index)
 kubectl apply -f k8s/base/namespace.yaml
 kubectl apply -k k8s/overlays/dev
 
-# 6. Create the LLM API key secret (optional for hosted mode)
-export LLM_API_KEY=your-key-here
-make secret
-
-# 7. Run the indexer Job (dummy mode for week 1)
-kubectl create job --from=cronjob/reindex reindex-init -n rahbar
+# 6. Wait for the initial Job (the dev overlay writes dummy chunks)
 kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
 
-# 8. macOS only: start tunnel (use INGRESS_IP=127.0.0.1)
-minikube tunnel   # in a separate terminal
+# 7. Start the Ingress tunnel in another terminal
+minikube tunnel
 
-# 9. Ask a question
+# 8. Ask a question
 make ask Q="What CGPA puts a student on academic warning?"
 ```
 
+The dev overlay deliberately uses a stub retriever, a stub LLM, and a dummy index so the
+cluster can be brought up without model downloads. For real answers, use the production
+overlay after making the pinned Ollama models available to the cluster. Its indexer Job
+fetches the public corpus, records a manifest, and indexes it before the API becomes ready.
+Only the manifest and fetch script belong in Git; `corpus/raw/` stays local or inside the Job.
+
 ## Apply order
 
-For a fresh cluster, apply in this order to avoid dependency errors:
+For a fresh cluster, the Job retries while Chroma starts. Wait for both Chroma and the
+initial index Job before sending a question:
 ```bash
 kubectl apply -f k8s/base/namespace.yaml
-kubectl apply -k k8s/base
-# Wait for Chroma to be Ready before running the indexer
+kubectl apply -k k8s/overlays/dev
 kubectl wait --for=condition=ready pod -l app=chroma -n rahbar --timeout=120s
-kubectl create job --from=cronjob/reindex reindex-$(date +%s) -n rahbar
+kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
 ```
+
+`make secret` is only needed for a hosted LLM provider. The dev overlay uses no API key.
 
 ## Screenshot
 
-![RAHBAR chat UI](docs/evidence/ui-screenshot.png)
+UI screenshot evidence is pending a successful local cluster deployment.

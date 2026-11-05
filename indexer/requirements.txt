@@ -5,3 +5,4 @@ pdfplumber==0.11.5
 Pillow==11.1.0
 pytesseract==0.3.13
 beautifulsoup4==4.13.4
+PyYAML==6.0.2

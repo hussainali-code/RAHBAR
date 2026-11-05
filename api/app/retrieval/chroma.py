@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+from typing import Any, cast
+
 import httpx
 
 from ..config import Settings
@@ -35,13 +38,23 @@ class ChromaRetriever:
     def retrieve(self, question: str, k: int) -> list[Passage]:
         """Embed the question, query the collection, filter superseded docs."""
         vec = self._embed(question)
-        collection = self.client.get_collection(self.settings.collection)
+        collection = cast(Any, self.client.get_collection(self.settings.collection))
 
         # over-fetch to allow for superseded filtering
+        asks_for_older_version = bool(
+            re.search(
+                r"\b(old(?:er)?|previous|prior|superseded|repealed|2023|2024)\b",
+                question,
+                re.I,
+            )
+        )
+        query_options: dict[str, object] = {}
+        if not asks_for_older_version:
+            query_options["where"] = {"superseded": False}
         results = collection.query(
             query_embeddings=[vec],
             n_results=k + 10,
-            where={"superseded": False},
+            **query_options,
         )
 
         passages: list[Passage] = []
@@ -64,6 +77,12 @@ class ChromaRetriever:
                 score=similarity,
             ))
         return passages
+
+    def cache_namespace(self) -> str:
+        """Return the current index generation so cached answers expire on reindex."""
+        collection = self.client.get_collection(self.settings.collection)
+        metadata = collection.metadata or {}
+        return str(metadata.get("index_version", "legacy"))
 
     def check_embed_pin(self) -> tuple[bool, str]:
         """Return (ok, detail) for the /readyz embed-model mismatch check (section 4.4)."""

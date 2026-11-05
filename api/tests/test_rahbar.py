@@ -25,7 +25,6 @@ def test_abstention_when_no_passages_retrieved(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setenv("RETRIEVER", "stub")
     monkeypatch.setenv("LLM_PROVIDER", "stub")
     from app.main import app
-    from app.retrieval.base import Retriever
     from app.schemas import Passage
 
     class EmptyRetriever:
@@ -143,6 +142,79 @@ def test_readyz_returns_dict(client: TestClient) -> None:
     assert r.status_code in (200, 503)
     body = r.json()
     assert "status" in body
+
+
+def test_semantic_cache_scopes_entries_to_index_generation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.services import cache as cache_module
+
+    class FakeRedis:
+        def __init__(self) -> None:
+            self.values: dict[bytes, bytes] = {}
+
+        def scan_iter(self, match: str | bytes = "*") -> list[bytes]:
+            pattern = match.decode() if isinstance(match, bytes) else match
+            prefix = pattern.partition("*")[0].encode()
+            return [key for key in self.values if key.startswith(prefix)]
+
+        def get(self, key: str | bytes) -> bytes | None:
+            return self.values.get(key.encode() if isinstance(key, str) else key)
+
+        def set(self, key: bytes, value: bytes, ex: int) -> None:
+            self.values[key] = value
+
+        def delete(self, key: bytes) -> None:
+            self.values.pop(key, None)
+
+        def ping(self) -> bool:
+            return True
+
+    redis = FakeRedis()
+    monkeypatch.setattr(cache_module.redis_lib, "from_url", lambda *_a, **_k: redis)
+    cache = cache_module.SemanticCache("redis://test", "model", "http://ollama")
+    cache._embed = lambda _text: [1.0, 0.0]  # type: ignore[method-assign]
+    response = {"answered_from_context": True, "answer": "grounded"}
+
+    cache.store("question", response, "index-a")
+    assert cache.lookup("question paraphrased", "index-a") == response
+    assert cache.lookup("question paraphrased", "index-b") is None
+    cache.ping()
+    assert cache.flush() == 1
+    assert redis.values == {}
+
+
+def test_semantic_cache_skips_abstentions_and_ignores_embed_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.services import cache as cache_module
+
+    class FakeRedis:
+        def scan_iter(self, match: str | bytes = "*") -> list[bytes]:
+            return []
+
+        def get(self, key: str | bytes) -> None:
+            return None
+
+        def set(self, key: bytes, value: bytes, ex: int) -> None:
+            raise AssertionError("abstentions and failed embeddings must not be stored")
+
+        def delete(self, key: bytes) -> None:
+            return None
+
+        def ping(self) -> bool:
+            return True
+
+    monkeypatch.setattr(cache_module.redis_lib, "from_url", lambda *_a, **_k: FakeRedis())
+    cache = cache_module.SemanticCache("redis://test", "model", "http://ollama")
+
+    def fail_embedding(_text: str) -> list[float]:
+        raise RuntimeError("offline")
+
+    cache._embed = fail_embedding  # type: ignore[method-assign]
+    cache.store("question", {"answered_from_context": False})
+    assert cache.lookup("question") is None
+    cache.store("question", {"answered_from_context": True})
 
 
 def test_metrics_endpoint_text_format(client: TestClient) -> None:

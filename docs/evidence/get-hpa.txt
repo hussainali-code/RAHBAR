@@ -1,7 +1,5 @@
-# kubectl get hpa evidence
-# Run: kubectl get hpa -n rahbar
-# Shows HPA min/max replicas and current metrics
-# Replace with actual screenshot before submission
-NAME   REFERENCE         TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
-api    Deployment/api    12%/70%   3         8         3          10m
+Captured: 2026-11-06 02:07:29 +05:00
+Command: kubectl get hpa -n rahbar
 
+NAME   REFERENCE        TARGETS                        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 4%/70%, memory: 55%/80%   1         1         1          32h

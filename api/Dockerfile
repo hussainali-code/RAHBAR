@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY app/ app/
 
 RUN useradd -r -u 1000 -g root rahbar
-USER rahbar
+USER 1000
 
 EXPOSE 8000
 

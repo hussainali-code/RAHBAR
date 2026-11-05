@@ -7,6 +7,7 @@ import logging
 import httpx
 
 from ...config import Settings
+from ...observability import FALLBACKS, LLM_TOKENS
 from ...schemas import Answer, Passage
 
 log = logging.getLogger("rahbar.ollama")
@@ -67,10 +68,20 @@ class OllamaProvider:
                     timeout=90.0,
                 )
                 resp.raise_for_status()
-                raw = resp.json()["message"]["content"]
+                payload = resp.json()
+                if isinstance(payload.get("prompt_eval_count"), int):
+                    LLM_TOKENS.labels(provider=self.name, direction="input").inc(
+                        payload["prompt_eval_count"]
+                    )
+                if isinstance(payload.get("eval_count"), int):
+                    LLM_TOKENS.labels(provider=self.name, direction="output").inc(
+                        payload["eval_count"]
+                    )
+                raw = payload["message"]["content"]
                 return Answer.model_validate_json(raw)
             except Exception as exc:
                 log.warning("ollama attempt %d/%d failed: %s", attempt + 1, 2, exc)
                 if attempt == 1:
+                    FALLBACKS.inc()
                     return _safe_fallback()
         return _safe_fallback()

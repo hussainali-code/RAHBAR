@@ -17,6 +17,7 @@ spec:
       restartPolicy: OnFailure
       automountServiceAccountToken: false
       securityContext:
+        fsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
       containers:
@@ -42,6 +43,11 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: corpus
+              mountPath: /app/corpus/raw
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: corpus
+          emptyDir:
+            sizeLimit: 512Mi
