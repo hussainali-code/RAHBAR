@@ -1,0 +1,57 @@
+Captured: 2026-11-06
+Branch: feature/rahbar-assignment-completion
+Storage: Docker Desktop disk image D:\DockerData\DockerDesktopWSL (shown in user screenshot); Minikube home D:\MinikubeData; Ollama models D:\OllamaModels
+
+Docker engine:
+CPUs=4 MemoryBytes=6214496256 DockerRootDir=/var/lib/docker
+
+Minikube:
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                              CONTAINER-RUNTIME
+minikube   Ready    control-plane   93m   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+Rahbar workloads:
+NAME                     READY   STATUS      RESTARTS      AGE     IP              NODE       NOMINATED NODE   READINESS GATES
+api-5c8577fb7b-6nws2     1/1     Running     0             8m23s   10.244.120.84   minikube   <none>           <none>
+api-5c8577fb7b-c68ll     1/1     Running     0             8m1s    10.244.120.85   minikube   <none>           <none>
+api-5c8577fb7b-m7jhf     1/1     Running     0             8m45s   10.244.120.83   minikube   <none>           <none>
+api-5c8577fb7b-pldq5     1/1     Running     0             6m54s   10.244.120.88   minikube   <none>           <none>
+chroma-0                 1/1     Running     2 (12m ago)   67m     10.244.120.75   minikube   <none>           <none>
+index-gj4gh              0/1     Completed   0             38m     10.244.120.76   minikube   <none>           <none>
+redis-6b99bf4bd7-txtxt   1/1     Running     1 (45m ago)   84m     10.244.120.70   minikube   <none>           <none>
+ui-6c8946576b-tt8np      1/1     Running     0             84m     10.244.120.71   minikube   <none>           <none>
+
+Persistence, autoscaling, and endpoints:
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/chroma-data-chroma-0   Bound    pvc-8e9cd0f0-2357-4fad-b0f2-d366d0593cf4   5Gi        RWO            standard       <unset>                 84m
+persistentvolumeclaim/redis-data             Bound    pvc-b5c85407-1782-4de9-8e3d-edabc18dff81   1Gi        RWO            standard       <unset>                 84m
+
+NAME                                      REFERENCE        TARGETS                        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 5%/70%, memory: 47%/80%   3         8         4          84m
+
+NAME               ENDPOINTS                                                              AGE
+endpoints/api      10.244.120.83:8000,10.244.120.84:8000,10.244.120.85:8000 + 1 more...   84m
+endpoints/chroma   10.244.120.75:8000                                                     84m
+endpoints/redis    10.244.120.70:6379                                                     84m
+endpoints/ui       10.244.120.71:8080                                                     84m
+
+Full-corpus index completion:
+{"ts": "2026-11-06T14:59:42.496165+00:00", "logger": "rahbar.indexer", "msg": "embedded batch", "batch": 97, "batches": 98, "vectors": 8}
+{"ts": "2026-11-06T14:59:43.066244+00:00", "logger": "rahbar.indexer", "msg": "embedded batch", "batch": 98, "batches": 98, "vectors": 1}
+{"ts": "2026-11-06T15:00:01Z", "logger": "rahbar.indexer", "msg": "indexer finished", "chunks": 777, "seconds": 796.2}
+
+Host Ollama models:
+nomic-embed-text:latest
+llama3.2:3b
+
+Node-to-host Ollama HTTP status:
+200
+
+API readiness:
+Port-forward readiness request: No connection could be made because the target machine actively refused it. (127.0.0.1:9000)

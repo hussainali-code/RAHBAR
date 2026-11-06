@@ -11,6 +11,7 @@ import logging
 import httpx
 
 from ...config import Settings
+from ...observability import FALLBACKS, LLM_TOKENS
 from ...schemas import Answer, Passage
 from .ollama import _build_user_prompt, _safe_fallback, _SYSTEM
 
@@ -57,10 +58,21 @@ class HostedProvider:
                     timeout=90.0,
                 )
                 resp.raise_for_status()
-                raw = resp.json()["choices"][0]["message"]["content"]
+                payload = resp.json()
+                usage = payload.get("usage") or {}
+                if isinstance(usage.get("prompt_tokens"), int):
+                    LLM_TOKENS.labels(provider=self.name, direction="input").inc(
+                        usage["prompt_tokens"]
+                    )
+                if isinstance(usage.get("completion_tokens"), int):
+                    LLM_TOKENS.labels(provider=self.name, direction="output").inc(
+                        usage["completion_tokens"]
+                    )
+                raw = payload["choices"][0]["message"]["content"]
                 return Answer.model_validate_json(raw)
             except Exception as exc:
                 log.warning("hosted attempt %d/%d failed: %s", attempt + 1, 2, exc)
                 if attempt == 1:
+                    FALLBACKS.inc()
                     return _safe_fallback()
         return _safe_fallback()

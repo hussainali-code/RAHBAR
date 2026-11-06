@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -33,9 +34,9 @@ import httpx
 import yaml
 
 HERE = Path(__file__).resolve().parent
-RAW = HERE / "raw"
-SOURCES = HERE / "sources.yaml"
-MANIFEST = HERE / "MANIFEST.md"
+RAW = Path(os.environ.get("CORPUS_RAW_DIR", HERE / "raw"))
+SOURCES = Path(os.environ.get("CORPUS_SOURCES", HERE / "sources.yaml"))
+MANIFEST = Path(os.environ.get("CORPUS_MANIFEST", HERE / "MANIFEST.md"))
 USER_AGENT = "RAHBAR-coursework-fetcher/1.0 (CS4032 student project; one request at a time)"
 PAUSE_SECONDS = 2.0
 DRIVE_VIEW = re.compile(r"https?://drive\.google\.com/file/d/([^/?#]+)")

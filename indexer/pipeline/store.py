@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import uuid
 from typing import Any
 
 import chromadb  # type: ignore[import-untyped]
@@ -43,6 +45,7 @@ def store(chunks: list[Chunk], vectors: list[list[float]], settings: IndexerSett
         metadata={
             "embed_model": settings.embed_model,
             "dimension": dim,
+            "index_version": f"{datetime.now(timezone.utc).isoformat()}-{uuid.uuid4().hex}",
             "hnsw:space": "cosine",
         },
     )

@@ -1,0 +1,10 @@
+**
+!indexer
+!indexer/Dockerfile
+!indexer/requirements.txt
+!indexer/entrypoint.sh
+!indexer/pipeline
+!indexer/pipeline/**
+!corpus
+!corpus/fetch.py
+!corpus/sources.yaml

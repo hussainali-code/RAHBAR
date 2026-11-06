@@ -1,10 +1,8 @@
-# kubectl get endpoints evidence
-# Run: kubectl get endpoints -n rahbar
-# Shows service endpoints — proves pods are registered as ready
-# Replace with actual screenshot before submission
-NAME     ENDPOINTS                                      AGE
-api      10.244.1.5:8000,10.244.1.6:8000,10.244.2.3:8000   15m
-chroma   10.244.1.4:8000                                    15m
-redis    10.244.1.7:6379                                    15m
-ui       10.244.2.4:8080                                    15m
+Captured: 2026-11-06 02:07:29 +05:00
+Command: kubectl get endpoints -n rahbar
 
+NAME     ENDPOINTS            AGE
+api      10.244.120.94:8000   32h
+chroma   10.244.120.99:8000   32h
+redis    10.244.120.93:6379   32h
+ui       10.244.120.95:8080   32h

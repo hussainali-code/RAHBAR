@@ -1,0 +1,5 @@
+Captured: 2026-11-06 02:07:29 +05:00
+Command: kubectl logs job/index -n rahbar --all-containers=true
+
+{"ts": "2026-11-05T21:02:35Z", "logger": "rahbar.indexer", "msg": "indexer starting", "dummy": true, "embed_model": "nomic-embed-text", "collection": "rahbar", "chroma": "chroma:8000", "pod": "index-64rs6"}
+{"ts": "2026-11-05T21:02:42Z", "logger": "rahbar.indexer", "msg": "indexer finished", "chunks": 3, "seconds": 6.6}

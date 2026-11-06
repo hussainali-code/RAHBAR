@@ -43,19 +43,10 @@ jobs:
           tar -xf /tmp/kubeconform.tar.gz -C /usr/local/bin kubeconform
           chmod +x /usr/local/bin/kubeconform
 
-      - name: Validate base manifests
+      - name: Build and validate the production overlay
         run: |
-          kubeconform -strict -summary -kubernetes-version 1.29.0 \
-            k8s/base/namespace.yaml \
-            k8s/base/configmap.yaml \
-            k8s/base/chroma.yaml \
-            k8s/base/redis.yaml \
-            k8s/base/api.yaml \
-            k8s/base/ui.yaml \
-            k8s/base/indexer-job.yaml \
-            k8s/base/reindex-cronjob.yaml \
-            k8s/base/ingress.yaml \
-            k8s/base/hpa.yaml
+          kubectl kustomize k8s/overlays/prod > /tmp/rahbar-prod.yaml
+          kubeconform -strict -summary -kubernetes-version 1.29.0 /tmp/rahbar-prod.yaml
 
   submission-check:
     name: Submission checker
@@ -70,22 +61,36 @@ jobs:
         run: python scripts/check_submission.py
 
   scan-images:
-    name: Trivy image vulnerability scan
+    name: Trivy scan (${{ matrix.image }})
     runs-on: ubuntu-latest
     needs: lint-and-test
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, indexer, ui]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build API image for scanning
-        run: docker build -t rahbar-api:scan api/
+      - name: Build image for scanning
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          case "$IMAGE" in
+            api) docker build -t rahbar-api:scan api/ ;;
+            indexer) docker build -f indexer/Dockerfile -t rahbar-indexer:scan . ;;
+            ui) docker build -t rahbar-ui:scan ui/ ;;
+          esac
 
-      - name: Run Trivy scan on API image
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Run Trivy scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          IMAGE: ${{ matrix.image }}
         with:
-          image-ref: "rahbar-api:scan"
+          image-ref: "rahbar-${{ matrix.image }}:scan"
           format: "table"
-          exit-code: "0"
+          exit-code: "1"
           severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
 
   e2e-eval:
     name: E2E evaluation (fixture corpus, kind cluster)
@@ -102,39 +107,52 @@ jobs:
       - name: Install dependencies
         run: make install
 
-      - name: Start Chroma
+      - name: Build images for the local cluster
         run: |
-          docker run -d \
-            --name chroma \
-            -p 8001:8000 \
-            -e IS_PERSISTENT=TRUE \
-            -e ANONYMIZED_TELEMETRY=FALSE \
-            chromadb/chroma:1.0.12
+          docker build -t rahbar-api:dev api/
+          docker build -f indexer/Dockerfile -t rahbar-indexer:dev .
+          docker build -t rahbar-ui:dev ui/
 
-      - name: Wait for Chroma to be ready
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: rahbar-e2e
+
+      - name: Verify kind cluster
         run: |
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:8001/api/v2/heartbeat && break || sleep 2
+          kind get clusters
+          kind get nodes --name rahbar-e2e
+          kubectl config use-context kind-rahbar-e2e
+          kubectl get nodes
+
+      - name: Load project images
+        run: |
+          kubectl config use-context kind-rahbar-e2e
+          kind load docker-image --name rahbar-e2e rahbar-api:dev rahbar-indexer:dev rahbar-ui:dev
+
+      - name: Apply manifests and run the indexer Job
+        run: |
+          kubectl config use-context kind-rahbar-e2e
+          kubectl apply -k k8s/overlays/dev
+          kubectl wait --for=condition=ready pod -l app=chroma -n rahbar --timeout=180s
+          kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
+          kubectl rollout status deployment/api -n rahbar --timeout=180s
+          kubectl rollout status deployment/redis -n rahbar --timeout=180s
+
+      - name: Forward the API service
+        run: |
+          kubectl port-forward -n rahbar service/api 9000:8000 >/tmp/rahbar-port-forward.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/readyz >/dev/null; then exit 0; fi
+            sleep 2
           done
-
-      - name: Start API in stub mode (no model needed)
-        run: |
-          cd api
-          RETRIEVER=stub LLM_PROVIDER=stub \
-          EMBED_MODEL=nomic-embed-text \
-          CHROMA_HOST=localhost CHROMA_PORT=8001 \
-          SERVE_UI_DIR=../ui \
-          ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 9000 &
-          sleep 5
+          cat /tmp/rahbar-port-forward.log
+          exit 1
 
       - name: Run eval against fixture golden set
         run: |
           .venv/bin/python eval/run_eval.py \
             --api http://localhost:9000 \
             --golden eval/fixtures/golden.fixture.yaml \
+            --baseline /tmp/no-fixture-baseline.json \
             --out /tmp/fixture-results.json
-
-      - name: Verify kubectl rollout status (kind cluster simulation)
-        run: |
-          echo "kubectl rollout status deployment/api -n rahbar --timeout=120s"
-          echo "rollout status check would run here against a real cluster"

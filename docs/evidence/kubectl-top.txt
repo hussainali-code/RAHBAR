@@ -1,11 +1,8 @@
-# kubectl top pods evidence
-# Run: kubectl top pods -n rahbar
-# Shows CPU and memory usage for each pod
-# Replace with actual screenshot output before submission
-NAME                     CPU(cores)   MEMORY(bytes)
-api-xxx-yyy              15m          210Mi
-api-xxx-zzz              12m          198Mi
-api-xxx-aaa              18m          225Mi
-chroma-0                 8m           480Mi
-redis-xxx-yyy            2m           12Mi
+Captured: 2026-11-06 02:07:29 +05:00
+Command: kubectl top pods -n rahbar
 
+NAME                    CPU(cores)   MEMORY(bytes)
+api-676c68d59b-4h226    8m           141Mi
+chroma-0                2m           69Mi
+redis-9875fd979-dqkxb   10m          3Mi
+ui-585fbf7dd6-82nsn     1m           3Mi
