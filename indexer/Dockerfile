@@ -1,6 +1,7 @@
 FROM python:3.12-slim
 
 RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends \
       tesseract-ocr \
       tesseract-ocr-eng \
@@ -9,8 +10,9 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY indexer/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir --upgrade pip \
- && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip setuptools==84.2.1 \
+ && pip install --no-cache-dir -r requirements.txt \
+ && pip uninstall -y pip
 
 COPY indexer/pipeline/ pipeline/
 COPY indexer/entrypoint.sh /usr/local/bin/rahbar-indexer
