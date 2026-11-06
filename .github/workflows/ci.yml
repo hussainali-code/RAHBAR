@@ -82,7 +82,7 @@ jobs:
           esac
 
       - name: Run Trivy scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         env:
           IMAGE: ${{ matrix.image }}
         with:
@@ -115,13 +115,24 @@ jobs:
 
       - name: Create kind cluster
         uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: rahbar-e2e
+
+      - name: Verify kind cluster
+        run: |
+          kind get clusters
+          kind get nodes --name rahbar-e2e
+          kubectl config use-context kind-rahbar-e2e
+          kubectl get nodes
 
       - name: Load project images
         run: |
-          kind load docker-image rahbar-api:dev rahbar-indexer:dev rahbar-ui:dev
+          kubectl config use-context kind-rahbar-e2e
+          kind load docker-image --name rahbar-e2e rahbar-api:dev rahbar-indexer:dev rahbar-ui:dev
 
       - name: Apply manifests and run the indexer Job
         run: |
+          kubectl config use-context kind-rahbar-e2e
           kubectl apply -k k8s/overlays/dev
           kubectl wait --for=condition=ready pod -l app=chroma -n rahbar --timeout=180s
           kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
