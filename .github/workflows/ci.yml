@@ -151,7 +151,7 @@ jobs:
 
       - name: Run eval against fixture golden set
         run: |
-          python eval/run_eval.py \
+          .venv/bin/python eval/run_eval.py \
             --api http://localhost:9000 \
             --golden eval/fixtures/golden.fixture.yaml \
             --baseline /tmp/no-fixture-baseline.json \
