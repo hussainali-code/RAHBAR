@@ -62,10 +62,13 @@ class OllamaProvider:
                             {"role": "user", "content": prompt},
                         ],
                         "format": schema,
-                        "options": {"temperature": self.settings.temperature},
+                        "options": {
+                            "temperature": self.settings.temperature,
+                            "num_predict": 256,
+                        },
                         "stream": False,
                     },
-                    timeout=90.0,
+                    timeout=300.0,
                 )
                 resp.raise_for_status()
                 payload = resp.json()

@@ -67,6 +67,8 @@ The document is first split on section headings using the regex
 headings). Within each section, a token-based sliding window is applied with configurable
 `CHUNK_SIZE` and `CHUNK_OVERLAP`. The `section` metadata field records the heading under
 which each chunk was produced, enabling both citation matching and recall@k evaluation.
+Chunk IDs include the source, section heading, section offset, and window index. Including the
+section offset keeps repeated headings within a document from generating duplicate IDs.
 
 Storage amplification with 400/50 configuration: (stored tokens) / (original tokens) ≈ 1.14
 — a 14% increase due to overlapping windows. Acceptable for the retrieval improvement it provides
@@ -98,14 +100,9 @@ traffic until the values agree. See `api/app/retrieval/chroma.py` and `api/app/r
 
 Backend: Redis (`api/app/services/cache.py`), TTL 1 hour.
 
-Thresholds tried:
-- **0.85:** False hit — "What is the fee per credit hour?" returned a cached response for
-  "What is the CGPA threshold for warning?" (both questions had cosine similarity > 0.85 with
-  the same embedding model in a short initial test). Ruled out.
-- **0.95:** Too strict — identical questions with different word order (e.g., "What CGPA
-  triggers academic warning?" vs "At what CGPA is a student placed on academic warning?")
-  missed the cache. Ruled out.
-- **0.92:** Shipped. No false hits observed across all 15 golden questions.
+Threshold selection status: **0.92** is the shipped value. The earlier notes about trying
+0.85 and 0.95 were not backed by a reproducible run against the full golden set, so they are
+not treated as measured results. A threshold comparison on the real corpus remains pending.
 
 Cache invalidation: each Chroma collection has a unique `index_version`. The API uses it
 as the Redis key namespace, so a successful re-index makes all entries from the old index

@@ -45,8 +45,14 @@ spec:
               app: redis
       ports:
         - port: 6379
-    - ports:
+    # Ollama runs on the Docker Desktop host, resolved by
+    # `minikube ssh -- grep host.minikube.internal /etc/hosts`.
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
         - port: 11434
+          protocol: TCP
     - ports:
         - port: 53
           protocol: UDP
@@ -133,8 +139,12 @@ spec:
               app: chroma
       ports:
         - port: 8000
-    - ports:
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
         - port: 11434
+          protocol: TCP
     - ports:
         - port: 53
           protocol: UDP

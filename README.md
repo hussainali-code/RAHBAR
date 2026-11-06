@@ -13,7 +13,7 @@ Redis for semantic caching, and a FastAPI service for query handling.
 User → Ingress (rahbar.local) → nginx UI (:8080)
                               → FastAPI API (:8000) [3 replicas]
                                   ├── ChromaDB StatefulSet (:8000)  [PVC: 5Gi]
-                                  ├── Redis (:6379)                 [semantic cache]
+                                  ├── Redis (:6379)                 [semantic cache, PVC: 1Gi]
                                   └── Ollama (:11434)               [host or in-cluster]
 Indexer Job/CronJob → ChromaDB (write-only path)
 ```
@@ -30,11 +30,11 @@ Indexer Job/CronJob → ChromaDB (write-only path)
 
 ## From a clean clone to an answered question
 
-**Prerequisites:** Docker Desktop, minikube, kubectl, Ollama, and a Bash-compatible shell
-(WSL or Git Bash on Windows). The indexer downloads public documents from `corpus/sources.yaml`
+**Prerequisites:** Docker Desktop, minikube, kubectl, Ollama, GNU make, Python 3, and
+PowerShell on Windows (or a Bash-compatible shell elsewhere). The indexer downloads public documents from `corpus/sources.yaml`
 when its Job runs; the PDFs stay out of Git and out of the indexer image.
 
-```bash
+```powershell
 # 1. Clone and install Python deps
 git clone https://github.com/hussainali-code/RAHBAR.git
 cd RAHBAR
@@ -44,7 +44,10 @@ make install
 make test
 
 # 3. Start minikube
-make cluster            # docker driver, Calico CNI, 6 GB RAM, 4 CPUs
+# On Windows, keep Minikube's profile and kubeconfig on D: before starting it:
+$env:MINIKUBE_HOME='D:\MinikubeData'
+$env:KUBECONFIG='D:\MinikubeData\config'
+make cluster            # Docker driver, Calico CNI, 4 CPUs, 5700 MiB node memory
 
 # 4. Build and load the three images
 make images
@@ -65,9 +68,39 @@ make ask Q="What CGPA puts a student on academic warning?"
 
 The dev overlay deliberately uses a stub retriever, a stub LLM, and a dummy index so the
 cluster can be brought up without model downloads. For real answers, use the production
-overlay after making the pinned Ollama models available to the cluster. Its indexer Job
-fetches the public corpus, records a manifest, and indexes it before the API becomes ready.
-Only the manifest and fetch script belong in Git; `corpus/raw/` stays local or inside the Job.
+overlay with Ollama listening on the host at `0.0.0.0:11434` and the pinned models available.
+Its indexer Job fetches the public corpus, records a manifest, and indexes it before the API
+becomes ready. Only the manifest and fetch script belong in Git; `corpus/raw/` stays local or
+inside the Job. On Windows, keep Docker Desktop's disk image, Ollama models, and Minikube
+state on D: if C: space is limited.
+
+### Run with the real Ollama models
+
+In a separate PowerShell window, start Ollama with a host-reachable bind address if it is not
+already running, then confirm both pinned models are present:
+
+```powershell
+$env:OLLAMA_HOST='0.0.0.0:11434'
+ollama serve
+# In another PowerShell window:
+ollama list
+```
+
+With the D-drive Minikube environment from step 3 active, build/load the images and deploy the
+production overlay:
+
+```powershell
+make images
+kubectl delete job index -n rahbar --ignore-not-found
+kubectl apply -k k8s/overlays/prod
+kubectl wait --for=condition=complete job/index -n rahbar --timeout=1800s
+kubectl rollout status deployment/api -n rahbar --timeout=300s
+kubectl port-forward -n rahbar service/api 9000:8000
+```
+
+In another terminal, forward the UI service with `kubectl port-forward -n rahbar service/ui 9001:8080`.
+Open `http://127.0.0.1:9001/`, check API readiness at `http://127.0.0.1:9000/readyz`, or send
+questions to `http://127.0.0.1:9000/api/ask`.
 
 ## Apply order
 
@@ -82,6 +115,10 @@ kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
 
 `make secret` is only needed for a hosted LLM provider. The dev overlay uses no API key.
 
-## Screenshot
+## Deployment evidence
 
-UI screenshot evidence is pending a successful local cluster deployment.
+The latest local deployment snapshot, including the four-CPU Minikube node, running
+workloads, bound Chroma and Redis volumes, HPA state, successful 777-chunk index run,
+and Ollama model connectivity, is recorded in [`docs/evidence/cluster-live.txt`](docs/evidence/cluster-live.txt).
+The text snapshot confirms the workloads and completed indexing; a UI screenshot and a
+captured `/readyz` response still need to be added.
