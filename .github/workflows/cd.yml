@@ -85,13 +85,13 @@ jobs:
 
       - name: Render dev overlay with commit-SHA images
         env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           kubectl kustomize k8s/overlays/dev \
-            | sed "s|image: rahbar-api:dev|image: ${DOCKERHUB_USERNAME}/rahbar-api:${IMAGE_TAG}|g" \
-            | sed "s|image: rahbar-indexer:dev|image: ${DOCKERHUB_USERNAME}/rahbar-indexer:${IMAGE_TAG}|g" \
-            | sed "s|image: rahbar-ui:dev|image: ${DOCKERHUB_USERNAME}/rahbar-ui:${IMAGE_TAG}|g" \
+            | sed "s|image: rahbar-api:dev|image: ${DOCKERHUB_NAMESPACE}/rahbar-api:${IMAGE_TAG}|g" \
+            | sed "s|image: rahbar-indexer:dev|image: ${DOCKERHUB_NAMESPACE}/rahbar-indexer:${IMAGE_TAG}|g" \
+            | sed "s|image: rahbar-ui:dev|image: ${DOCKERHUB_NAMESPACE}/rahbar-ui:${IMAGE_TAG}|g" \
             > /tmp/rahbar-manifests.yaml
 
       - name: Install the Ingress controller
