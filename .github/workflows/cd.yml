@@ -98,7 +98,8 @@ jobs:
 
       - name: Install the Ingress controller
         run: |
-          kubectl label node kind-control-plane ingress-ready=true --overwrite
+          kubectl label nodes --all ingress-ready=true --overwrite
+          kubectl get nodes --show-labels
           kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.10.1/deploy/static/provider/kind/deploy.yaml
           kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=180s
 
