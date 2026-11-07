@@ -82,6 +82,8 @@ jobs:
 
       - name: Create ephemeral Kubernetes cluster
         uses: helm/kind-action@v1.10.0
+        with:
+          node_image: kindest/node:v1.29.2
 
       - name: Render dev overlay with commit-SHA images
         env:
@@ -96,6 +98,7 @@ jobs:
 
       - name: Install the Ingress controller
         run: |
+          kubectl label node kind-control-plane ingress-ready=true --overwrite
           kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.10.1/deploy/static/provider/kind/deploy.yaml
           kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=180s
 
@@ -103,10 +106,56 @@ jobs:
         run: |
           kubectl apply -f /tmp/rahbar-manifests.yaml
           kubectl wait --for=condition=ready pod -l app=chroma -n rahbar --timeout=180s
-          kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
+          if ! kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s; then
+            echo "::error::Indexer Job did not complete"
+            kubectl get job/index -n rahbar -o wide
+            kubectl describe job/index -n rahbar
+            exit 1
+          fi
           kubectl rollout status deployment/api -n rahbar --timeout=180s
           kubectl rollout status deployment/ui -n rahbar --timeout=180s
           kubectl rollout status deployment/redis -n rahbar --timeout=180s
+
+      - name: Collect Kubernetes diagnostics
+        if: always()
+        run: |
+          echo '--- Ingress controller pods ---'
+          kubectl get pods -n ingress-nginx -o wide || true
+          echo '--- Ingress controller pod descriptions ---'
+          kubectl describe pods -n ingress-nginx || true
+          echo '--- Ingress controller init-container and controller logs ---'
+          for pod in $(kubectl get pods -n ingress-nginx -l app.kubernetes.io/component=controller -o name 2>/dev/null); do
+            for container in $(kubectl get -n ingress-nginx "$pod" -o jsonpath='{.spec.initContainers[*].name}' 2>/dev/null); do
+              kubectl logs -n ingress-nginx "$pod" -c "$container" --prefix=true --ignore-errors=true || true
+              kubectl logs -n ingress-nginx "$pod" -c "$container" --previous --prefix=true --ignore-errors=true || true
+            done
+            kubectl logs -n ingress-nginx "$pod" -c controller --prefix=true --ignore-errors=true || true
+            kubectl logs -n ingress-nginx "$pod" -c controller --previous --prefix=true --ignore-errors=true || true
+          done
+          echo '--- Ingress admission Jobs ---'
+          kubectl get jobs ingress-nginx-admission-create ingress-nginx-admission-patch -n ingress-nginx -o wide || true
+          kubectl describe jobs ingress-nginx-admission-create ingress-nginx-admission-patch -n ingress-nginx || true
+          for job in ingress-nginx-admission-create ingress-nginx-admission-patch; do
+            for pod in $(kubectl get pods -n ingress-nginx -l job-name="$job" -o name 2>/dev/null); do
+              kubectl logs -n ingress-nginx "$pod" --all-containers=true --prefix=true --ignore-errors=true || true
+              kubectl logs -n ingress-nginx "$pod" --all-containers=true --previous --prefix=true --ignore-errors=true || true
+            done
+          done
+          echo '--- Ingress events ---'
+          kubectl get events -n ingress-nginx --sort-by=.lastTimestamp || true
+          echo '--- Application pods ---'
+          kubectl get pods -n rahbar -o wide || true
+          echo '--- Application pod descriptions ---'
+          kubectl describe pods -n rahbar || true
+          echo '--- Jobs ---'
+          kubectl get jobs -n rahbar -o wide || true
+          echo '--- Job descriptions ---'
+          kubectl describe jobs -n rahbar || true
+          echo '--- Application container logs ---'
+          kubectl logs -n rahbar -l app=indexer --all-containers=true --prefix=true --ignore-errors=true || true
+          kubectl logs -n rahbar -l app=chroma --all-containers=true --prefix=true --ignore-errors=true || true
+          echo '--- Application events ---'
+          kubectl get events -n rahbar --sort-by=.lastTimestamp || true
 
       - name: Smoke-test through Ingress
         run: |
