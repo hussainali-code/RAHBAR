@@ -117,6 +117,7 @@ jobs:
         uses: helm/kind-action@v1.10.0
         with:
           cluster_name: rahbar-e2e
+          node_image: kindest/node:v1.29.2
 
       - name: Verify kind cluster
         run: |
@@ -135,9 +136,39 @@ jobs:
           kubectl config use-context kind-rahbar-e2e
           kubectl apply -k k8s/overlays/dev
           kubectl wait --for=condition=ready pod -l app=chroma -n rahbar --timeout=180s
-          kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
+          if ! kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s; then
+            echo "::error::Indexer Job did not complete"
+            kubectl get job/index -n rahbar -o wide
+            kubectl describe job/index -n rahbar
+            exit 1
+          fi
           kubectl rollout status deployment/api -n rahbar --timeout=180s
           kubectl rollout status deployment/redis -n rahbar --timeout=180s
+
+      - name: Collect Kubernetes diagnostics
+        if: always()
+        run: |
+          kubectl config use-context kind-rahbar-e2e || true
+          echo '--- Pods ---'
+          kubectl get pods -n rahbar -o wide || true
+          echo '--- Pod descriptions ---'
+          kubectl describe pods -n rahbar || true
+          echo '--- Jobs ---'
+          kubectl get jobs -n rahbar -o wide || true
+          echo '--- Job descriptions ---'
+          kubectl describe jobs -n rahbar || true
+          echo '--- Indexer logs (current and previous where available) ---'
+          for pod in $(kubectl get pods -n rahbar -l app=indexer -o name 2>/dev/null); do
+            kubectl logs -n rahbar "$pod" -c indexer --prefix=true --ignore-errors=true || true
+            kubectl logs -n rahbar "$pod" -c indexer --previous --prefix=true --ignore-errors=true || true
+          done
+          echo '--- Chroma logs (current and previous where available) ---'
+          for pod in $(kubectl get pods -n rahbar -l app=chroma -o name 2>/dev/null); do
+            kubectl logs -n rahbar "$pod" -c chroma --prefix=true --ignore-errors=true || true
+            kubectl logs -n rahbar "$pod" -c chroma --previous --prefix=true --ignore-errors=true || true
+          done
+          echo '--- Events ---'
+          kubectl get events -n rahbar --sort-by=.lastTimestamp || true
 
       - name: Forward the API service
         run: |
