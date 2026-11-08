@@ -12,11 +12,40 @@ patches:
       name: api
   - patch: |-
       - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 1
+    target:
+      kind: HorizontalPodAutoscaler
+      name: api
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 100m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 256Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 500m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 1Gi
+    target:
+      kind: Job
+      name: index
+  - patch: |-
+      - op: replace
         path: /data/RETRIEVER
         value: stub
       - op: replace
         path: /data/LLM_PROVIDER
         value: stub
+      - op: replace
+        path: /data/INDEXER_DUMMY
+        value: "true"
     target:
       kind: ConfigMap
       name: rahbar-config

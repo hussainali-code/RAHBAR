@@ -1,4 +1,4 @@
-# Deny-by-default + explicit allow rules for each workload
+# Deny by default; add only the flows used by each component.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -23,7 +23,14 @@ spec:
     - Ingress
     - Egress
   ingress:
-    - ports:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: ui
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
         - port: 8000
   egress:
     - to:
@@ -38,11 +45,19 @@ spec:
               app: redis
       ports:
         - port: 6379
-    - ports:
+    # Ollama runs on the Docker Desktop host, resolved by
+    # `minikube ssh -- grep host.minikube.internal /etc/hosts`.
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
         - port: 11434
+          protocol: TCP
     - ports:
         - port: 53
           protocol: UDP
+        - port: 53
+          protocol: TCP
     - ports:
         - port: 443
 ---
@@ -58,8 +73,53 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - ports:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
         - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-chroma
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app: chroma
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+        - podSelector:
+            matchLabels:
+              app: indexer
+      ports:
+        - port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-redis
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 6379
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -79,9 +139,17 @@ spec:
               app: chroma
       ports:
         - port: 8000
-    - ports:
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
         - port: 11434
+          protocol: TCP
     - ports:
         - port: 53
           protocol: UDP
-
+        - port: 53
+          protocol: TCP
+    - ports:
+        - port: 80
+        - port: 443

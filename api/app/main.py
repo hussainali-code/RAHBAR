@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .logjson import configure_logging, request_id_var
+from .observability import LATENCY, REQUESTS
 from .providers.llm import get_provider
 from .retrieval import get_retriever
 from .routes import ask, health, metrics
@@ -43,6 +44,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 redis_url=redis_url,
                 embed_model=settings.embed_model,
                 ollama_url=settings.ollama_url,
+                similarity_threshold=settings.cache_similarity_threshold,
             )
             log.info("semantic cache enabled", extra={"redis_url": redis_url})
         except Exception as exc:
@@ -89,8 +91,8 @@ async def request_context(request: Request, call_next):  # type: ignore[no-untyp
         route = request.scope.get("route")
         path = getattr(route, "path", "unmatched")
         elapsed = time.perf_counter() - start
-        metrics.REQUESTS.labels(path=path, status=str(status)).inc()
-        metrics.LATENCY.labels(path=path).observe(elapsed)
+        REQUESTS.labels(path=path, status=str(status)).inc()
+        LATENCY.labels(path=path).observe(elapsed)
         if path not in ("/healthz", "/readyz", "/metrics"):
             log.info("request", extra={"path": path, "status": status,
                                        "ms": round(elapsed * 1000, 1)})

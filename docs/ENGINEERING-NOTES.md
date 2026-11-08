@@ -28,10 +28,10 @@ readiness → `/readyz` (Chroma + Redis + embed pin). A slow Chroma makes the po
 
 ## 3. What does a CPU-based HPA measure on a generation service, and what should scale it?
 
-LLM generation is I/O-bound: the API pod waits for Ollama to respond. CPU usage on the
-API pod stays low (< 10%) because nearly all time is spent in network I/O wait. The HPA
-configured in `k8s/base/hpa.yaml` uses CPU at 70% — this threshold will never be reached
-under normal load, so the HPA never triggers additional replicas.
+At idle, the live API pods used about 3% of their CPU request. During the local Ollama
+generation attempt, HPA CPU reached 99% and scaled the API from 3 to 8 replicas. This shows
+CPU scaling does trigger under this CPU-only inference setup; it also shows why 4 host CPUs
+make real-model evaluation slow.
 
 A better metric for a generation service: **request queue depth** or **requests in flight**,
 measurable via Prometheus `rahbar_latency_seconds_bucket` with a KEDA Prometheus scaler.
@@ -40,10 +40,12 @@ requirement for this assignment; this limitation is acknowledged here.
 
 ## 4. The indexer's peak memory, its limit, the margin, and the exit code when it is wrong
 
-Peak memory measured with `kubectl top pod` during a full corpus index (8 documents,
-~200 pages, batch embedding with `nomic-embed-text`): approximately **600 MiB**.
+The highest `kubectl top pod` sample captured during the corrected full-corpus run was
+**982 MiB**. The run indexed 9 documents into 777 chunks. This was sampled, not continuously
+profiled, so it is an observed high-water mark rather than a guaranteed maximum.
 
-Limit set in `k8s/base/indexer-job.yaml`: **2 GiB**. Margin: 1.4 GiB (~70% headroom).
+Limit set in `k8s/base/indexer-job.yaml`: **2 GiB**. At the observed sample, roughly 1 GiB of
+headroom remained.
 
 If the limit is exceeded, the OOM killer sends SIGKILL to the container. The exit code is
 **137** (128 + signal 9). Kubernetes reports the pod status as `OOMKilled`. The Job retries
@@ -52,17 +54,20 @@ increase the memory limit or reduce batch size in `indexer/pipeline/embed.py::BA
 
 ## 5. recall@5 by question type: where is it worst, and why?
 
-From `eval/results.json` (see `recall_at_5_by_type`):
+The genuine 15-question run against the existing 777-chunk Chroma index measured
+recall@5 of **0.462** overall (13 answerable questions; the two must-abstain questions are
+excluded from retrieval recall). By type: ordinary **0.500**, version **0.500**, exact
+**0.000**, injection **1.000**. Recall@3 was **0.308** overall: ordinary **0.250**,
+version **0.500**, exact **0.000**, injection **1.000**. The per-question results and actual
+retrieved passages are in `eval/results.json`.
 
-- **Exact** questions score highest — the target clause (e.g., 1.21) is fully contained in
-  one chunk and the section heading matches precisely.
-- **Ordinary** questions score well — content exists in the index, section headings match.
-- **Injection** questions score well — the system prompt prevents the model from following
-  embedded instructions; the retriever still returns relevant passages.
-- **Version** questions score worst — the superseded filter means only 2026 chunks are
-  retrieved. If a question specifically asks about the 2023 rules, the relevant chunk has
-  `superseded: true` and is filtered out, yielding recall@5 = 0.0 for that question.
-  This is a deliberate design trade-off: currency beats historical coverage.
+The exact-term category is the worst. Embedding similarity often retrieves nearby rules but
+misses the precise clause or fee passage; for example, q11's top five did not contain the
+gold clause 1.21, while the injection question q15 did retrieve it. Some ordinary questions
+also abstained despite relevant text being retrieved. This is a real retrieval/generation
+quality gap, not a passing quality claim. Next improvements should compare lexical/hybrid
+retrieval and exact metadata filters against the same golden set, then tune the relevance
+floor. Do not change the golden labels just to raise the score.
 
 ## 6. EMBED_MODEL changed on the API only: what does your system do?
 
@@ -81,22 +86,19 @@ restarted without re-indexing:
 6. The API never receives production traffic until either the index is rebuilt with the
    new model, or the ConfigMap is reverted to match the stored model.
 
-## 7. The failure that cost us more than an hour
+## 7. Live deployment failures found and fixed
 
-We set `CHROMA_HOST=localhost` in the ConfigMap instead of `chroma` (the Kubernetes Service
-name). The API pods could reach Chroma when tested via port-forward from the laptop, but
-inside the cluster `localhost` resolves to the pod's own loopback interface, not the Chroma
-Service. Every `/readyz` returned 503 with `"chroma": {"status": "error", "detail":
-"Connection refused"}`. The API Deployment never became ready.
+- **Chroma configuration crash:** Kubernetes injected `CHROMA_PORT=tcp://...` from the
+  `chroma` Service into its pod. Chroma expected a numeric port and exited with an invalid
+  `CHROMA_PORT` type. `enableServiceLinks: false` fixed the conflict.
+- **Duplicate chunk IDs:** repeated section headings generated identical IDs because IDs
+  included only the source, heading, and within-section window index. Including the section's
+  document offset fixed uniqueness; the next full index completed with 777 chunks.
+- **Slow local inference:** the first golden question exceeded the 120-second evaluation
+  timeout. Local Ollama is CPU-only on this four-CPU machine. The API timeout is now 300 seconds,
+  output is capped at 256 tokens, and the evaluator allows 360 seconds per question.
 
-Diagnosis took over an hour because we initially blamed a Chroma bug, then a network policy
-issue, before realizing the host misconfiguration. The definitive commands:
-```bash
-kubectl exec deploy/api -n rahbar -- curl chroma:8000/api/v2/heartbeat   # 200 OK
-kubectl exec deploy/api -n rahbar -- curl localhost:8000/api/v2/heartbeat # Connection refused
-```
-
-The first succeeded; the second failed. This confirmed the issue was the hostname, not
-Chroma itself. Fix: `kubectl edit configmap rahbar-config -n rahbar`, change
-`CHROMA_HOST: "localhost"` to `CHROMA_HOST: "chroma"`, then
-`kubectl rollout restart deployment/api -n rahbar`.
+The completed 15-question run took about **441 seconds** in aggregate on the four-CPU,
+6-GiB Minikube environment. Kubernetes API pods restarted during two uncheckpointed attempts;
+the completed result was collected in resumable batches using the existing evaluator's scoring
+functions. The cluster remained available and its Chroma index was not re-indexed.

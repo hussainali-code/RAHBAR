@@ -187,19 +187,20 @@ def main() -> int:
     questions = load_golden(args.golden)
     rows = []
     headers = {"Host": args.host} if args.host else {}
-    with httpx.Client(timeout=120.0, headers=headers) as client:
+    with httpx.Client(timeout=360.0, headers=headers) as client:
         for q in questions:
             started = time.perf_counter()
             response = ask(client, args.api, q["question"])
             rows.append({
                 "id": q["id"], "type": q.get("type", "ordinary"),
+                "question": q["question"],
                 "must_abstain": bool(q.get("must_abstain", False)),
                 "relevant": q.get("relevant") or [],
                 "expect": q.get("expect"),
                 "response": response,
                 "seconds": round(time.perf_counter() - started, 2),
             })
-            print(f"  {q['id']:<5} {rows[-1]['seconds']:>6.2f}s  {q['question'][:60]}")
+            print(f"  {q['id']:<5} {rows[-1]['seconds']:>6.2f}s  {q['question'][:60]}", flush=True)
 
     try:
         results = summarise(rows)
@@ -211,6 +212,27 @@ def main() -> int:
 
     results["golden"] = str(args.golden)
     results["questions"] = len(rows)
+    results["items"] = [
+        {
+            "id": row["id"],
+            "type": row["type"],
+            "question": row.get("question", ""),
+            "expect": row.get("expect"),
+            "must_abstain": row["must_abstain"],
+            "recall_at_3": recall_at_k(row["relevant"], row["response"].get("retrieved", []), 3),
+            "recall_at_5": recall_at_k(row["relevant"], row["response"].get("retrieved", []), 5),
+            "citation_validity": citation_validity(row["response"]),
+            "answered_from_context": row["response"].get("answered_from_context"),
+            "answer": row["response"].get("answer", ""),
+            "citations": row["response"].get("citations", []),
+            "retrieved": [
+                {key: passage.get(key) for key in ("source", "section", "page", "score")}
+                for passage in row["response"].get("retrieved", [])
+            ],
+            "seconds": row["seconds"],
+        }
+        for row in rows
+    ]
     args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"\nresults written to {args.out}")
     if args.update_baseline:

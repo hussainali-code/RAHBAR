@@ -3,19 +3,23 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from ..config import Settings
 from ..logjson import request_id_var
+from ..observability import (
+    ABSTENTIONS,
+    CACHE_HITS,
+    CACHE_LOOKUPS,
+    FALLBACKS,
+    GENERATION_LATENCY,
+    RETRIEVAL_LATENCY,
+)
 from ..providers.llm.base import LLMProvider
 from ..retrieval.base import Retriever
-from ..schemas import AskResponse, RetrievedRef
+from ..schemas import Answer, AskResponse, RetrievedRef
 
 log = logging.getLogger("rahbar.answer")
-
-# Passages whose cosine similarity is below this floor are dropped before generation.
-# Prevents hallucination from barely-related chunks (configure in ConfigMap if needed).
-RELEVANCE_FLOOR = 0.30
-
 
 def answer_question(
     question: str,
@@ -25,27 +29,38 @@ def answer_question(
     cache: object = None,
 ) -> AskResponse:
     rid = request_id_var.get()
+    cache_enabled = (
+        cache is not None
+        and retriever.name != "stub"
+        and provider.name != "stub"
+    )
 
     # ── 1. Semantic cache lookup ──────────────────────────────────────────────
-    if cache is not None:
-        cached = cache.lookup(question)  # type: ignore[attr-defined]
+    cache_namespace_fn = getattr(retriever, "cache_namespace", None)
+    cache_namespace = cache_namespace_fn() if callable(cache_namespace_fn) else "stub"
+    if cache is not None and cache_enabled:
+        CACHE_LOOKUPS.inc()
+        cached = cache.lookup(question, cache_namespace)  # type: ignore[attr-defined]
         if cached is not None:
+            CACHE_HITS.inc()
             log.info("serving from cache", extra={"request_id": rid})
             return AskResponse(**cached)
 
     # ── 2. Retrieve ──────────────────────────────────────────────────────────
+    retrieval_started = time.perf_counter()
     passages = retriever.retrieve(question, k=settings.top_k)
+    RETRIEVAL_LATENCY.observe(time.perf_counter() - retrieval_started)
 
     # ── 3. Relevance floor ────────────────────────────────────────────────────
-    passages = [p for p in passages if p.score >= RELEVANCE_FLOOR]
+    passages = [p for p in passages if p.score >= settings.relevance_floor]
 
     # ── 4. Honest abstention when nothing meets the floor ────────────────────
     if not passages:
+        ABSTENTIONS.inc()
         log.info(
             "abstaining: no passage above relevance floor",
-            extra={"floor": RELEVANCE_FLOOR, "request_id": rid},
+            extra={"floor": settings.relevance_floor, "request_id": rid},
         )
-        from ..schemas import Answer
         answer = Answer(
             reasoning="No retrieved passage met the relevance threshold.",
             answer=(
@@ -58,12 +73,28 @@ def answer_question(
         )
     else:
         # ── 5. Generate ───────────────────────────────────────────────────────
-        answer = provider.generate(question, passages)
+        generation_started = time.perf_counter()
+        try:
+            answer = provider.generate(question, passages)
+        except Exception:
+            log.exception("provider failed; returning safe fallback", extra={"request_id": rid})
+            FALLBACKS.inc()
+            answer = Answer(
+                reasoning="The provider failed; returned a safe fallback.",
+                answer="I'm sorry, I could not retrieve an answer right now. Please try again.",
+                citations=[],
+                answered_from_context=False,
+                confidence="low",
+            )
+        finally:
+            GENERATION_LATENCY.observe(time.perf_counter() - generation_started)
 
     # ── 6. Citation validity check ────────────────────────────────────────────
     # Every citation must refer to a passage that was actually retrieved.
     # Strip any fabricated citations; the eval script checks this invariant.
     valid_keys = {(p.source, p.section) for p in passages}
+    if not answer.answered_from_context and passages:
+        ABSTENTIONS.inc()
     answer = answer.model_copy(
         update={
             "citations": [
@@ -106,7 +137,7 @@ def answer_question(
     )
 
     # ── 7. Store in cache (never cache abstentions) ───────────────────────────
-    if cache is not None and answer.answered_from_context:
-        cache.store(question, result.model_dump())  # type: ignore[attr-defined]
+    if cache is not None and cache_enabled and answer.answered_from_context:
+        cache.store(question, result.model_dump(), cache_namespace)  # type: ignore[attr-defined]
 
     return result

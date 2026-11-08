@@ -1,7 +1,4 @@
-# Blocked merge evidence
-# A pull request to main was blocked because the CI status checks did not pass.
-# The branch protection rule requires all checks to pass before merging.
-# Replace with actual screenshot from GitHub PR page before submission.
-PR #1 — feat: implement indexer pipeline
-Status: BLOCKED — Required checks not passed: CI / lint-and-test
+# Evidence not captured yet.
+# Replace this placeholder with docs/evidence/blocked-merge.png showing a real
+# pull request whose required check prevents merging.
 

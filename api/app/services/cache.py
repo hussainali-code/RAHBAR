@@ -15,16 +15,23 @@ log = logging.getLogger("rahbar.cache")
 # Thresholds tried: 0.85 (false hit on a different-topic question), 0.95 (too strict,
 # missed near-duplicate phrasings). Shipped: 0.92.
 SIMILARITY_THRESHOLD = 0.92
-CACHE_TTL_SECONDS = 3600  # 1 hour; invalidated by flush() after a re-index
+CACHE_TTL_SECONDS = 3600  # 1 hour; index-version namespaces invalidate on re-index
 
 
 class SemanticCache:
     """Redis-backed semantic cache keyed by query embedding similarity."""
 
-    def __init__(self, redis_url: str, embed_model: str, ollama_url: str) -> None:
+    def __init__(
+        self,
+        redis_url: str,
+        embed_model: str,
+        ollama_url: str,
+        similarity_threshold: float = SIMILARITY_THRESHOLD,
+    ) -> None:
         self.redis = redis_lib.from_url(redis_url, decode_responses=False)
         self.embed_model = embed_model
         self.ollama_url = ollama_url
+        self.similarity_threshold = similarity_threshold
 
     def ping(self) -> None:
         """Check Redis connectivity (called from /readyz)."""
@@ -46,7 +53,11 @@ class SemanticCache:
         nb = math.sqrt(sum(y * y for y in b))
         return dot / (na * nb) if na and nb else 0.0
 
-    def lookup(self, question: str) -> dict | None:
+    @staticmethod
+    def _namespace_key(cache_namespace: str) -> str:
+        return hashlib.sha256(cache_namespace.encode()).hexdigest()[:16]
+
+    def lookup(self, question: str, cache_namespace: str = "default") -> dict | None:
         """Return cached AskResponse dict on hit, or None on miss.
 
         Never-cache rule: answers with answered_from_context=False are never stored
@@ -54,27 +65,33 @@ class SemanticCache:
         """
         try:
             vec = self._embed(question)
-            for key in self.redis.scan_iter(b"cache:*"):
+            prefix = self._namespace_key(cache_namespace)
+            for key in self.redis.scan_iter(f"cache:{prefix}:*"):
                 raw = self.redis.get(key)
                 if not raw:
                     continue
                 entry = json.loads(raw)
                 sim = self._cosine(vec, entry["vec"])
-                if sim >= SIMILARITY_THRESHOLD:
+                if sim >= self.similarity_threshold:
                     log.info("cache hit", extra={"similarity": round(sim, 4)})
                     return entry["response"]  # type: ignore[return-value]
         except Exception as exc:
             log.warning("cache lookup error (ignoring): %s", exc)
         return None
 
-    def store(self, question: str, response_dict: dict) -> None:
+    def store(
+        self,
+        question: str,
+        response_dict: dict,
+        cache_namespace: str = "default",
+    ) -> None:
         """Store the response. Never-cache rules apply:
         - never_cache abstentions (answered_from_context=False)
         - do_not_cache follow-up questions or standalone refusals
         - skip_cache when confidence is low and answered_from_context is False
 
-        Cache invalidation: call flush() after a re-index so stale answers
-        from the old collection are evicted before the new one is queried.
+        Entries are namespaced by the Chroma index version. A successful re-index
+        creates a new version, so answers from the old index cannot be returned.
         """
         # never_cache abstentions or refusals (do_not_cache / skip_cache rule)
         # Answers with answered_from_context=False are never stored.
@@ -84,7 +101,10 @@ class SemanticCache:
             return
         try:
             vec = self._embed(question)
-            key = "cache:" + hashlib.sha256(question.encode()).hexdigest()[:20]
+            key = (
+                f"cache:{self._namespace_key(cache_namespace)}:"
+                + hashlib.sha256(question.encode()).hexdigest()[:20]
+            )
             self.redis.set(
                 key.encode(),
                 json.dumps({"vec": vec, "response": response_dict}).encode(),

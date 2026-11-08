@@ -1,5 +1,9 @@
 # Failure analysis
 
+> **Execution status:** These are fault-injection scenarios and expected diagnoses. The
+> repository does not yet contain logs or screenshots from live cluster injections, so
+> treat the symptoms below as a runbook until each scenario is reproduced and evidenced.
+
 ## Stage 1 · Extract
 
 - **What we broke:** Deleted `pdfplumber` from `indexer/requirements.txt`.

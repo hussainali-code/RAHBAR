@@ -1,0 +1,12 @@
+Local container verification (2026-11-06, Asia/Karachi)
+
+Command: docker run --rm --read-only --tmpfs /tmp:rw,size=64m --tmpfs
+/app/corpus/raw:rw,size=512m,uid=1000,gid=1000,mode=0775
+-e CORPUS_MANIFEST=/tmp/MANIFEST.md --entrypoint python rahbar-indexer:dev
+/app/corpus/fetch.py
+
+Result: the indexer image fetched all 9 configured sources into temporary writable
+storage and wrote the manifest. The container used its non-root UID 1000 and a
+read-only root filesystem. This verifies corpus fetching inside the image; the dev
+Kubernetes Job separately runs the dummy fixture index. A real Ollama-backed index
+and real-corpus evaluation have not been run.

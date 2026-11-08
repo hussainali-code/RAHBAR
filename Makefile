@@ -11,6 +11,7 @@ BIN := $(abspath $(VENV))/bin
 # docker driver, run `minikube tunnel` in another terminal and use INGRESS_IP=127.0.0.1.
 INGRESS_IP ?= $(shell minikube ip 2>/dev/null)
 HOST ?= rahbar.local
+MINIKUBE_MEMORY ?= 5700
 
 .DEFAULT_GOAL := help
 .PHONY: help install test lint dev cluster images apply secret index ask fetch eval eval-fixtures check
@@ -24,7 +25,7 @@ install: ## create .venv and install the api, indexer and tool dependencies
 	$(BIN)/pip install -q -r api/requirements-dev.txt -r indexer/requirements-dev.txt
 
 test: ## run the api and indexer tests (stubs only: no cluster, no model, no network)
-	cd api && $(BIN)/pytest -q
+	cd api && $(BIN)/pytest -q --cov=app --cov-report=term-missing --cov-fail-under=60
 	cd indexer && $(BIN)/pytest -q
 
 lint: ## ruff and mypy over everything in Python
@@ -36,13 +37,13 @@ dev: ## run the API with stubs on http://localhost:8000, serving the chat UI too
 	cd api && SERVE_UI_DIR=../ui RETRIEVER=stub LLM_PROVIDER=stub $(BIN)/uvicorn app.main:app --reload --port 8000
 
 cluster: ## start minikube with Calico, then enable metrics-server and ingress
-	minikube start --driver=docker --cni=calico --memory=6144 --cpus=4
+	minikube start --driver=docker --cni=calico --memory=$(MINIKUBE_MEMORY) --cpus=4
 	minikube addons enable metrics-server
 	minikube addons enable ingress
 
 images: ## build the three images and load them into minikube (needs yours: Dockerfiles)
 	docker build -t rahbar-api:$(TAG) api
-	docker build -t rahbar-indexer:$(TAG) indexer
+	docker build -f indexer/Dockerfile -t rahbar-indexer:$(TAG) .
 	docker build -t rahbar-ui:$(TAG) ui
 	minikube image load rahbar-api:$(TAG)
 	minikube image load rahbar-indexer:$(TAG)

@@ -1,0 +1,37 @@
+{
+  "request_id": "d8b369058b81446bb761167482baa8e1",
+  "answer": "(stub) A model would answer here from 3 passages. The first one says: A student whose cumulative grade point average (CGPA) falls below 2.00 at the end of a regular semester is placed on academic warning.",
+  "citations": [
+    {
+      "source": "academic-rules-2026.md",
+      "section": "2. Academic warning",
+      "page": 1
+    }
+  ],
+  "answered_from_context": true,
+  "confidence": "low",
+  "retrieved": [
+    {
+      "chunk_id": "fixture-warning",
+      "source": "academic-rules-2026.md",
+      "section": "2. Academic warning",
+      "page": 1,
+      "score": 0.91
+    },
+    {
+      "chunk_id": "fixture-attendance",
+      "source": "academic-rules-2026.md",
+      "section": "1. Attendance",
+      "page": 1,
+      "score": 0.91
+    },
+    {
+      "chunk_id": "fixture-repeat",
+      "source": "academic-rules-2026.md",
+      "section": "3. Repeating a course",
+      "page": 2,
+      "score": 0.91
+    }
+  ],
+  "provider": "stub"
+}

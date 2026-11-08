@@ -56,12 +56,28 @@ def _ocr_page(pdf_page: object) -> str:  # type: ignore[type-arg]
 
 
 def _extract_html(p: Path, source: str, doc_version: str, superseded: bool) -> Document:
-    from bs4 import BeautifulSoup  # type: ignore[import-untyped]
+    from bs4 import BeautifulSoup, Tag  # type: ignore[import-untyped]
 
     html = p.read_text(encoding="utf-8", errors="replace")
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "nav", "footer", "header"]):
         tag.decompose()
+    for table in soup.find_all("table"):
+        if not isinstance(table, Tag):
+            continue
+        rows = []
+        for row in table.find_all("tr"):
+            if not isinstance(row, Tag):
+                continue
+            cells = [
+                " ".join(cell.get_text(" ", strip=True).split())
+                for cell in row.find_all(["th", "td"])
+                if isinstance(cell, Tag)
+            ]
+            if cells:
+                rows.append(" | ".join(cells))
+        if rows:
+            table.replace_with(soup.new_string("\n" + "\n".join(rows) + "\n"))
     text = soup.get_text(separator="\n")
     text = re.sub(r"\n{3,}", "\n\n", text)
     return Document(
@@ -75,7 +91,7 @@ def _extract_md(p: Path, source: str, doc_version: str, superseded: bool) -> Doc
     text = p.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
     if lines and lines[0].strip() == "---":
-        end = next((i for i, l in enumerate(lines[1:], 1) if l.strip() == "---"), None)
+        end = next((i for i, line in enumerate(lines[1:], 1) if line.strip() == "---"), None)
         if end is not None:
             text = "\n".join(lines[end + 1:])
     return Document(

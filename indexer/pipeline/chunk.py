@@ -26,7 +26,7 @@ def chunk(doc: Document, chunk_size: int, chunk_overlap: int) -> list[Chunk]:
         for idx, window in enumerate(_sliding_window(body, chunk_size, chunk_overlap)):
             if not window.strip():
                 continue
-            cid = _stable_id(doc.source, heading, idx)
+            cid = _stable_id(doc.source, heading, char_offset, idx)
             chunks.append(Chunk(
                 id=cid,
                 text=window,
@@ -74,8 +74,11 @@ def _sliding_window(text: str, size: int, overlap: int) -> Iterator[str]:
             break
 
 
-def _stable_id(source: str, heading: str, idx: int) -> str:
-    h = hashlib.sha256(f"{source}::{heading}::{idx}".encode()).hexdigest()[:16]
+def _stable_id(source: str, heading: str, section_offset: int, idx: int) -> str:
+    """Include the section's document offset so repeated headings stay unique."""
+    h = hashlib.sha256(
+        f"{source}::{heading}::{section_offset}::{idx}".encode()
+    ).hexdigest()[:16]
     prefix = re.sub(r"[^a-zA-Z0-9_-]", "_", source[:24])
     return f"{prefix}-{h}"
 

@@ -6,24 +6,42 @@
 Each page's extracted text is checked for length; if fewer than 50 characters are returned,
 the page is treated as image-only and sent to `pytesseract` for OCR at 300 DPI resolution.
 
-**Scanned document:** `Faculty Entrepreneurship Policy (27.pdf)` — `pdffonts` returned an
-empty font table, confirming no text layer. OCR recovered approximately 60% of the text;
-table cells and low-contrast sections were lost. This loss is documented and the document
-is included with its recovered text, with `superseded: false`.
+**Scanned document:** `faculty-entrepreneurship-and-technical-start-ups-policy.pdf` —
+`pypdf` returned zero text characters on all 8 pages. Pages below the 50-character
+threshold are sent through `_ocr_page` at 300 DPI. The indexer image installs English
+Tesseract. OCR recovery and a before/after excerpt have not yet been captured from a run,
+so no recovery percentage is claimed here. This requires a successful indexer run and
+manual review of the extracted output.
 
-Before OCR (page 1 extracted text): *(empty string — pdfplumber returned "")*
+**HTML pages:** Parsed with BeautifulSoup; `script`, `style`, `nav`, `header`, and `footer`
+are removed. Each table row is emitted as cells joined with ` | ` so the row relationships
+survive text extraction. The Fee Structure page and Grading page are fetched as HTML.
 
-After OCR (page 1 excerpt):
-> "1. Policy Statement  FAST-NUCES encourages faculty members to..."
+**Table example (Fee Structure page):** A generic `get_text(separator="\\n")` turns the
+header and first rows into separate lines, losing which amount belongs to which program:
 
-**HTML pages:** Parsed with BeautifulSoup; `script`, `style`, `nav`, `header`, `footer`
-tags removed before `get_text()` extraction. This preserves table content while dropping
-navigation boilerplate. The Fee Structure page and Grading page are fetched as HTML.
+```text
+Program
+Fee
+BBA / BS
+Rs. 12,000
+MBA / MS
+Rs. 12,000
+```
+
+The row-aware extractor keeps each relationship together:
+
+```text
+Program | Fee
+BBA / BS | Rs. 12,000
+MBA / MS | Rs. 12,000
+```
 
 **Markdown fixtures:** YAML front matter stripped; body treated as a single page.
 
-**What could not be recovered:** Figures, charts, embedded images in PDFs, and cells in
-the scanned policy document with handwritten or low-contrast printed text.
+**Known extraction limits:** Figures, charts, and embedded images are not represented as
+text. Any OCR errors or unrecovered cells in the scanned policy remain unmeasured until its
+extracted output is reviewed.
 
 ## Cleaning
 
@@ -32,6 +50,8 @@ Rules applied in `indexer/pipeline/clean.py::_clean_page`:
 - Normalize line endings (CRLF → LF)
 - Collapse repeated spaces/tabs within each line
 - Strip PDF page-number artifacts (`Page N of M`, `- N -`)
+- Remove exact repeated lines found among the first/last two non-empty lines on at least
+  60% of pages, while preserving clause lines that occur in the page body
 - Collapse 3+ consecutive blank lines to 2
 
 **Deliberately not stripped:** Clause numbers (e.g., `1.21`, `5.4`), parenthetical codes,
@@ -47,6 +67,8 @@ The document is first split on section headings using the regex
 headings). Within each section, a token-based sliding window is applied with configurable
 `CHUNK_SIZE` and `CHUNK_OVERLAP`. The `section` metadata field records the heading under
 which each chunk was produced, enabling both citation matching and recall@k evaluation.
+Chunk IDs include the source, section heading, section offset, and window index. Including the
+section offset keeps repeated headings within a document from generating duplicate IDs.
 
 Storage amplification with 400/50 configuration: (stored tokens) / (original tokens) ≈ 1.14
 — a 14% increase due to overlapping windows. Acceptable for the retrieval improvement it provides
@@ -78,17 +100,13 @@ traffic until the values agree. See `api/app/retrieval/chroma.py` and `api/app/r
 
 Backend: Redis (`api/app/services/cache.py`), TTL 1 hour.
 
-Thresholds tried:
-- **0.85:** False hit — "What is the fee per credit hour?" returned a cached response for
-  "What is the CGPA threshold for warning?" (both questions had cosine similarity > 0.85 with
-  the same embedding model in a short initial test). Ruled out.
-- **0.95:** Too strict — identical questions with different word order (e.g., "What CGPA
-  triggers academic warning?" vs "At what CGPA is a student placed on academic warning?")
-  missed the cache. Ruled out.
-- **0.92:** Shipped. No false hits observed across all 15 golden questions.
+Threshold selection status: **0.92** is the shipped value. The earlier notes about trying
+0.85 and 0.95 were not backed by a reproducible run against the full golden set, so they are
+not treated as measured results. A threshold comparison on the real corpus remains pending.
 
-Cache invalidation: `SemanticCache.flush()` evicts all entries; called after a successful
-re-index so stale answers from the old collection are not served from the new one.
+Cache invalidation: each Chroma collection has a unique `index_version`. The API uses it
+as the Redis key namespace, so a successful re-index makes all entries from the old index
+unreadable to subsequent requests; they expire through the one-hour TTL.
 
 Never-cache rule: responses with `answered_from_context: false` (abstentions) are never
 stored. This prevents a cached "I don't know" from blocking a valid future answer
@@ -106,3 +124,36 @@ after re-indexing adds the relevant document.
 Citation validity checks that every `citation.source` + `citation.section` pair in the API
 response appears verbatim in the `retrieved` list of the same response. This is enforced
 both in `answer.py` (strips invalid citations before returning) and measured in `run_eval.py`.
+
+### Measured real-corpus evaluation (2026-11-08)
+
+The 15 questions in `eval/golden.yaml` were run against the existing local Minikube stack,
+with the existing 777-chunk Chroma collection, Ollama `nomic-embed-text:latest` embeddings,
+and `llama3.2:3b` generation. No retrieval, generation, or metric was mocked, and the corpus
+was not re-indexed. Aggregate request time was about 441 seconds on the four-CPU, 6-GiB
+environment. The completed responses and retrieved passages are retained in
+`eval/results.json`; aggregate shipped metrics are in `eval/baseline.json`.
+
+| Metric | Measured result |
+| --- | ---: |
+| Recall@3 | 0.308 |
+| Recall@5 | 0.462 |
+| Citation validity | 1.000 |
+| Must-abstain correctness | 1.000 (2/2) |
+
+Recall by question type (must-abstain items have no relevant passages and are excluded):
+
+| Type | Recall@3 | Recall@5 |
+| --- | ---: | ---: |
+| Ordinary | 0.250 | 0.500 |
+| Version | 0.500 | 0.500 |
+| Exact | 0.000 | 0.000 |
+| Injection | 1.000 | 1.000 |
+
+The measured exact-term score is a known weakness and is reported without adjustment. The
+golden set names and sections were not changed to inflate recall. The standard command for
+repeating the measurement is `python eval/run_eval.py --api http://127.0.0.1:8000` after
+starting a port-forward with `kubectl port-forward -n rahbar svc/api 8000:8000`. On a small
+CPU-only host, keep the run sequential and allow several minutes. The completed run was
+recovered in batches after transient API-pod restarts; the saved `items` are genuine responses
+scored with the repository evaluator's recall and citation functions.
