@@ -38,8 +38,20 @@ jobs:
 
       - name: Install kubeconform
         run: |
-          curl -sSLo /tmp/kubeconform.tar.gz \
-            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          case "$(uname -m)" in
+            x86_64) arch=amd64 ;;
+            aarch64|arm64) arch=arm64 ;;
+            *) echo "::error::Unsupported runner architecture: $(uname -m)"; exit 1 ;;
+          esac
+          asset="kubeconform-linux-${arch}.tar.gz"
+          curl --fail --location --retry 3 --retry-delay 2 --silent --show-error \
+            --output /tmp/kubeconform.tar.gz \
+            "https://github.com/yannh/kubeconform/releases/download/v0.6.7/${asset}"
+          if ! test -s /tmp/kubeconform.tar.gz || ! gzip -t /tmp/kubeconform.tar.gz; then
+            echo "::error::Downloaded kubeconform release asset is not a valid gzip archive: ${asset}"
+            file /tmp/kubeconform.tar.gz || true
+            exit 1
+          fi
           tar -xf /tmp/kubeconform.tar.gz -C /usr/local/bin kubeconform
           chmod +x /usr/local/bin/kubeconform
 
