@@ -124,3 +124,36 @@ after re-indexing adds the relevant document.
 Citation validity checks that every `citation.source` + `citation.section` pair in the API
 response appears verbatim in the `retrieved` list of the same response. This is enforced
 both in `answer.py` (strips invalid citations before returning) and measured in `run_eval.py`.
+
+### Measured real-corpus evaluation (2026-11-08)
+
+The 15 questions in `eval/golden.yaml` were run against the existing local Minikube stack,
+with the existing 777-chunk Chroma collection, Ollama `nomic-embed-text:latest` embeddings,
+and `llama3.2:3b` generation. No retrieval, generation, or metric was mocked, and the corpus
+was not re-indexed. Aggregate request time was about 441 seconds on the four-CPU, 6-GiB
+environment. The completed responses and retrieved passages are retained in
+`eval/results.json`; aggregate shipped metrics are in `eval/baseline.json`.
+
+| Metric | Measured result |
+| --- | ---: |
+| Recall@3 | 0.308 |
+| Recall@5 | 0.462 |
+| Citation validity | 1.000 |
+| Must-abstain correctness | 1.000 (2/2) |
+
+Recall by question type (must-abstain items have no relevant passages and are excluded):
+
+| Type | Recall@3 | Recall@5 |
+| --- | ---: | ---: |
+| Ordinary | 0.250 | 0.500 |
+| Version | 0.500 | 0.500 |
+| Exact | 0.000 | 0.000 |
+| Injection | 1.000 | 1.000 |
+
+The measured exact-term score is a known weakness and is reported without adjustment. The
+golden set names and sections were not changed to inflate recall. The standard command for
+repeating the measurement is `python eval/run_eval.py --api http://127.0.0.1:8000` after
+starting a port-forward with `kubectl port-forward -n rahbar svc/api 8000:8000`. On a small
+CPU-only host, keep the run sequential and allow several minutes. The completed run was
+recovered in batches after transient API-pod restarts; the saved `items` are genuine responses
+scored with the repository evaluator's recall and citation functions.

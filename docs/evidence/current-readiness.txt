@@ -1,0 +1,7 @@
+# Live RAHBAR readiness snapshot
+Captured: 2026-11-08, before rollout demonstration
+Command: kubectl exec -n rahbar <ready-api-pod> -- python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/readyz',timeout=5).read().decode())"
+Output:
+{"status":"ready","checks":{"chroma":{"status":"ok","count":777},"embed_pin":{"status":"ok","detail":"ok"},"redis":{"status":"ok"}}}
+
+This is a point-in-time response before the rollout demonstration. Kubernetes API queries later timed out during rollout recovery, so it does not attest to current post-recovery health.
