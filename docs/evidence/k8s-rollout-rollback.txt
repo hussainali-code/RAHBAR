@@ -1,0 +1,19 @@
+# API rollout failure and recovery record
+Date: 2026-11-08
+
+Initial Deployment image: rahbar-api:dev. Strategy: RollingUpdate, maxUnavailable=0, maxSurge=1. The application API replicas remained available during the failed image pull.
+
+Commands executed:
+```powershell
+kubectl set image deployment/api api=rahbar-api:rollback-demo-invalid -n rahbar
+kubectl rollout status deployment/api -n rahbar --timeout=35s
+kubectl rollout undo deployment/api -n rahbar
+kubectl set image deployment/api api=rahbar-api:dev -n rahbar
+kubectl rollout status deployment/api -n rahbar --timeout=90s
+```
+
+Observed during the bad image rollout: six existing API pods were 1/1 Running; the new ReplicaSet pod was `ErrImagePull`; both Chroma and Redis PVCs remained Bound. The `rollout undo` command printed `deployment.apps/api rolled back`, but the Deployment still showed `rahbar-api:rollback-demo-invalid` and one bad ReplicaSet pod. Do not count that undo attempt as a successful rollback.
+
+Recovery: explicitly restored the previously verified `rahbar-api:dev` image. Observed output: `deployment "api" successfully rolled out`; Deployment reported `rahbar-api:dev desired=6 ready=6 updated=6`. The PVCs were still Bound.
+
+The next API query returned `net/http: TLS handshake timeout`. Per the safety rule, no further Kubernetes changes were attempted. The normal deployment recovery succeeded, but a clean `kubectl rollout undo` demonstration and post-recovery `/readyz` check remain incomplete and must be repeated when Minikube responds reliably.

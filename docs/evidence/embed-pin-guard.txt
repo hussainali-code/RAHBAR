@@ -1,0 +1,13 @@
+# Embedding-model pin guard demonstration
+Date: 2026-11-08
+
+The deployed API code was exercised in a short-lived TestClient process inside a healthy API pod. Only that child process used `EMBED_MODEL=llama3.2:3b`; the Chroma collection remained pinned to `nomic-embed-text`. The Kubernetes Deployment, ConfigMap, PVCs, and stored data were not changed.
+
+Command (replace `<ready-api-pod>` with a pod from `kubectl get pods -n rahbar -l app=api`):
+```powershell
+kubectl exec -n rahbar <ready-api-pod> -- python -c "import os; os.environ['EMBED_MODEL']='llama3.2:3b'; from fastapi.testclient import TestClient; from app.main import app; c=TestClient(app); c.__enter__(); r=c.get('/readyz'); print('HTTP',r.status_code); print(r.text); c.__exit__(None,None,None)"
+```
+
+Observed: `HTTP 503`; body: `{"status":"not ready","checks":{"chroma":{"status":"ok","count":777},"embed_pin":{"status":"mismatch","detail":"embed_model mismatch: stored='nomic-embed-text' != config='llama3.2:3b'"},"redis":{"status":"ok"}}}`.
+
+This demonstrates the application readiness guard with real Chroma and Redis, not a Kubernetes Pod readiness transition. The normal Deployment was verified ready with the correct pin immediately afterward.

@@ -54,10 +54,20 @@ increase the memory limit or reduce batch size in `indexer/pipeline/embed.py::BA
 
 ## 5. recall@5 by question type: where is it worst, and why?
 
-The full-corpus evaluation is not yet measured. The initial 15-question run exceeded the
-old 120-second client timeout on local CPU inference, so the placeholder numbers in
-`eval/results.json` are not results. Provider and evaluator timeouts have since been raised;
-rerun the full golden set before making any per-type recall claim.
+The genuine 15-question run against the existing 777-chunk Chroma index measured
+recall@5 of **0.462** overall (13 answerable questions; the two must-abstain questions are
+excluded from retrieval recall). By type: ordinary **0.500**, version **0.500**, exact
+**0.000**, injection **1.000**. Recall@3 was **0.308** overall: ordinary **0.250**,
+version **0.500**, exact **0.000**, injection **1.000**. The per-question results and actual
+retrieved passages are in `eval/results.json`.
+
+The exact-term category is the worst. Embedding similarity often retrieves nearby rules but
+misses the precise clause or fee passage; for example, q11's top five did not contain the
+gold clause 1.21, while the injection question q15 did retrieve it. Some ordinary questions
+also abstained despite relevant text being retrieved. This is a real retrieval/generation
+quality gap, not a passing quality claim. Next improvements should compare lexical/hybrid
+retrieval and exact metadata filters against the same golden set, then tune the relevance
+floor. Do not change the golden labels just to raise the score.
 
 ## 6. EMBED_MODEL changed on the API only: what does your system do?
 
@@ -87,3 +97,8 @@ restarted without re-indexing:
 - **Slow local inference:** the first golden question exceeded the 120-second evaluation
   timeout. Local Ollama is CPU-only on this four-CPU machine. The API timeout is now 300 seconds,
   output is capped at 256 tokens, and the evaluator allows 360 seconds per question.
+
+The completed 15-question run took about **441 seconds** in aggregate on the four-CPU,
+6-GiB Minikube environment. Kubernetes API pods restarted during two uncheckpointed attempts;
+the completed result was collected in resumable batches using the existing evaluator's scoring
+functions. The cluster remained available and its Chroma index was not re-indexed.

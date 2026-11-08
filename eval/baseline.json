@@ -1,10 +1,32 @@
 {
-  "recall_at_3": 0.0,
-  "recall_at_5": 0.0,
+  "recall_at_3": 0.3076923076923077,
+  "recall_at_5": 0.46153846153846156,
   "citation_validity": 1.0,
   "abstention_rate": 1.0,
-  "recall_at_5_by_type": {},
+  "abstention_correctness": 1.0,
+  "recall_at_3_by_type": {
+    "ordinary": 0.25,
+    "version": 0.5,
+    "exact": 0.0,
+    "injection": 1.0
+  },
+  "recall_at_5_by_type": {
+    "ordinary": 0.5,
+    "version": 0.5,
+    "exact": 0.0,
+    "injection": 1.0
+  },
   "golden": "eval/golden.yaml",
   "questions": 15,
-  "note": "Initial baseline before real index. Update with --update-baseline after full eval."
+  "measured_at": "2026-11-08",
+  "environment": {
+    "cluster": "existing local Minikube",
+    "kubernetes": "v1.37.0",
+    "host_resources": "4 CPUs, 6 GiB memory",
+    "index_chunks": 777,
+    "embedding_model": "nomic-embed-text:latest",
+    "generation_model": "llama3.2:3b",
+    "evaluation_method": "real sequential API responses; checkpointed batches; repository scoring functions"
+  },
+  "note": "Measured on the existing real corpus and Ollama models; see eval/results.json for all question responses and retrieved passages."
 }

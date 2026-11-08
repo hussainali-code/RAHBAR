@@ -120,5 +120,10 @@ kubectl wait --for=condition=complete job/index -n rahbar --timeout=300s
 The latest local deployment snapshot, including the four-CPU Minikube node, running
 workloads, bound Chroma and Redis volumes, HPA state, successful 777-chunk index run,
 and Ollama model connectivity, is recorded in [`docs/evidence/cluster-live.txt`](docs/evidence/cluster-live.txt).
-The text snapshot confirms the workloads and completed indexing; a UI screenshot and a
-captured `/readyz` response still need to be added.
+The later live readiness response and embedding-pin guard demonstration are recorded in
+[`docs/evidence/current-readiness.txt`](docs/evidence/current-readiness.txt) and
+[`docs/evidence/embed-pin-guard.txt`](docs/evidence/embed-pin-guard.txt). The rollout attempt
+and recovery are recorded in [`docs/evidence/k8s-rollout-rollback.txt`](docs/evidence/k8s-rollout-rollback.txt);
+the API server became slow afterward, so this is not claimed as a successful `rollout undo`
+demonstration. A UI screenshot and successful `kubectl rollout undo` evidence remain to be
+captured when the cluster is responsive.
