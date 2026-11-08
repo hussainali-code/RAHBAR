@@ -99,8 +99,13 @@ kubectl port-forward -n rahbar service/api 9000:8000
 ```
 
 In another terminal, forward the UI service with `kubectl port-forward -n rahbar service/ui 9001:8080`.
-Open `http://127.0.0.1:9001/`, check API readiness at `http://127.0.0.1:9000/readyz`, or send
-questions to `http://127.0.0.1:9000/api/ask`.
+Because the UI and API are forwarded on separate local ports, open
+`http://127.0.0.1:9001/?api=http://127.0.0.1:9000`. Without the `api` query parameter,
+the browser posts `/api/ask` to the UI's static Nginx server, which returns HTTP 405. The
+updated API source permits these local UI origins for CORS preflight; rebuild and deploy the
+API image before this cross-port browser setup will work. If an Ingress controller is enabled,
+opening the UI and API under its shared host also avoids cross-origin requests. Check API
+readiness at `http://127.0.0.1:9000/readyz` before asking questions.
 
 ## Apply order
 

@@ -1,8 +1,126 @@
 # Failure analysis
 
-> **Execution status:** These are fault-injection scenarios and expected diagnoses. The
-> repository does not yet contain logs or screenshots from live cluster injections, so
-> treat the symptoms below as a runbook until each scenario is reproduced and evidenced.
+> **Execution status:** Experiments C and F below were performed against the existing
+> deployment. D and E were not executed. The existing Chroma collection and PVC were
+> preserved throughout.
+
+## Live fault-injection record · 2026-11-08
+
+The existing Minikube deployment was used without rebuilding or re-indexing. The API
+readiness check remained healthy and reported `chroma.count: 777` after each completed
+experiment. Experiments were run one at a time and the original configuration was
+restored immediately after each one.
+
+### Experiment C · Retrieval
+
+- **Stage:** Retrieve.
+- **Deliberate fault:** Set the live `TOP_K` ConfigMap value from `5` to `1`.
+- **Original configuration:** `TOP_K=5`, consumed by `api/app/config.py:57`.
+- **Observed symptom:** The question `What is the policy on attendance for a final
+  examination?` returned only one retrieved passage, from
+  `academic-rules-handbook-jun-2026.pdf`, section
+  `1.25 Minimum Cumulative Grade Point Average (CGPA) of 2.00 is`, score `0.71347892`.
+  This was unrelated to the requested attendance clause. The API returned its safe
+  fallback because Ollama generation also failed during this run.
+- **Diagnosis:** Inspecting the response's `retrieved` array would show that the
+  relevant `1.21` passage was absent and that the returned context count was one.
+  Without deliberate injection, the same condition would be diagnosed by a low
+  recall@k result or by API request logs showing `top_k: 1`.
+- **Metric or log evidence:** Fault response had `len(retrieved)=1`, no citations, and
+  `answered_from_context=false`. After restoration, the same request returned five
+  retrieved passages. The retrieval logs recorded `top_k: 1` during the fault and
+  `top_k: 5` after restoration.
+- **Remedy:** Restore `TOP_K=5` and restart the API deployment so all replicas reload
+  the ConfigMap.
+- **Confirmation:** Restored to `TOP_K=5`; rollout completed successfully; `/readyz`
+  returned healthy with Chroma count `777`.
+
+### Experiment D · Prompt
+
+- **Stage:** Generate / prompt.
+- **Deliberate fault:** Remove the system-prompt instruction that answers must use only
+  the supplied evidence.
+- **Original configuration:** The instruction is in `_SYSTEM` in
+  `api/app/providers/llm/ollama.py:15-24` and is sent at
+  `api/app/providers/llm/ollama.py:61`.
+- **Observed symptom:** **Not executed.** This fault is in application source, not a
+  runtime ConfigMap setting. Applying it correctly requires rebuilding
+  `rahbar-api:dev` and rolling the five API replicas, which was intentionally not done
+  under the experiment safety constraint.
+- **Diagnosis:** Without deliberately causing it, inspect the system prompt in the
+  deployed image and compare answers/citations against the retrieved passages. A
+  groundedness regression, unsupported claim, or citation mismatch would identify the
+  failure.
+- **Metric or log evidence:** No result is claimed because the fault was not activated.
+- **Remedy:** Preserve the evidence-only system instruction and redeploy the unchanged
+  API image. No index change is required.
+- **Confirmation:** The source and deployment were not modified; the normal deployment
+  remained active.
+
+### Experiment E · Source
+
+- **Stage:** Retrieve / source selection.
+- **Deliberate fault:** Remove the `where={"superseded": False}` filter for a
+  version-sensitive question.
+- **Original configuration:** The filter is applied in
+  `api/app/retrieval/chroma.py:52-53` unless the question explicitly asks for an older
+  version.
+- **Observed symptom:** **Not executed.** This fault is in application source and
+  requires rebuilding `rahbar-api:dev` and rolling the five API replicas. It was not
+  simulated by editing a running container.
+- **Diagnosis:** Without deliberately causing it, ask a current-policy question and
+  inspect `retrieved[].source` and metadata for
+  `undergraduate-academic-rules-aug-2023.pdf` with `superseded: true`. API retrieval
+  logs and a version-sensitive recall breakdown would expose the regression.
+- **Metric or log evidence:** No result is claimed because the fault was not activated.
+- **Remedy:** Keep the superseded filter and redeploy the unchanged API image. The
+  existing Chroma collection must not be rebuilt.
+- **Confirmation:** No source, image, collection, or PVC was modified.
+
+### Experiment F · Generation
+
+- **Stage:** Generate.
+- **Deliberate fault:** Set the live `TEMPERATURE` ConfigMap value from `0.2` to `1.2`.
+- **Original configuration:** `TEMPERATURE=0.2`, consumed by
+  `api/app/config.py:58` and sent to Ollama by
+  `api/app/providers/llm/ollama.py:66`.
+- **Observed symptom:** The clause `1.21` question returned the safe fallback with
+  `answered_from_context=false`, no citations, and five retrieved passages. No
+  consistency or grounding comparison can be made because Ollama `/api/chat` was
+  already failing with HTTP 500 for the normal configuration.
+- **Diagnosis:** API logs showed successful embedding and Chroma query requests followed
+  by `POST http://host.minikube.internal:11434/api/chat` returning HTTP 500. The
+  provider logged two failed attempts and the answer service logged
+  `answered_from_context: false`.
+- **Metric or log evidence:** The fault response contained five retrieved passages but
+  the fallback answer and empty citations. Host Ollama had `llama3.2:3b` installed,
+  but the generation endpoint still returned HTTP 500.
+- **Remedy:** Restore `TEMPERATURE=0.2` and resolve the pre-existing Ollama generation
+  failure before repeating this experiment.
+- **Confirmation:** Restored to `TEMPERATURE=0.2`; rollout completed successfully;
+  `/readyz` remained healthy and Chroma count remained `777`.
+
+## Environment Limitation — Ollama Generation Failure
+
+This limitation prevented a meaningful generation-quality comparison for Experiment F
+and prevented genuine completion of the 15-question evaluation. Ollama reported version
+`0.40.15` and the configured model was `llama3.2:3b`. The model was re-pulled successfully
+and SHA256 verification passed, but generation continued to fail with:
+
+```text
+error loading model: read error: Data error (cyclic redundancy check)
+```
+
+The same failure was observed from Windows at `http://localhost:11434/api/chat` and
+through the Kubernetes API pod at `http://host.minikube.internal:11434/api/chat`.
+Ollama embeddings continued to work, and `/api/tags` listed the configured model.
+The exact underlying storage cause was not conclusively established; this record does
+not claim that the HDD is faulty.
+
+The safe fallback response was therefore observed for generation requests:
+`answered_from_context=false` with no citations. No Ollama repair, deployment change,
+model-file change, corpus operation, or Chroma operation is part of this submission
+preparation.
 
 ## Stage 1 · Extract
 
