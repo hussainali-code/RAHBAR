@@ -141,3 +141,5 @@ def answer_question(
         cache.store(question, result.model_dump(), cache_namespace)  # type: ignore[attr-defined]
 
     return result
+
+# Note: Citation verification ensures returned sources are a subset of retrieved chunks.
