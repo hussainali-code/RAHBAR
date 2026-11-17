@@ -132,3 +132,9 @@ and recovery are recorded in [`docs/evidence/k8s-rollout-rollback.txt`](docs/evi
 the API server became slow afterward, so this is not claimed as a successful `rollout undo`
 demonstration. A UI screenshot and successful `kubectl rollout undo` evidence remain to be
 captured when the cluster is responsive.
+
+---
+
+## CI Status
+
+See the [Actions tab](https://github.com/hussainali-code/RAHBAR/actions) for the latest CI and CD runs. The `ci.yml` workflow runs on every push to `dev` and every pull request to `main`. The `cd.yml` workflow runs on merge to `main` and publishes Docker images tagged with the commit SHA.
