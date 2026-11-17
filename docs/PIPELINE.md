@@ -169,3 +169,5 @@ abstention without calling the LLM.
 **top_k values used:**
 - During retrieval: `k=5` (configurable via `RETRIEVAL_TOP_K` in ConfigMap)
 - Eval metrics: recall@3 and recall@5 both computed in `eval/run_eval.py`
+
+<!-- Cosine distance ordering: ascending distance corresponds to descending similarity. -->
