@@ -1,17 +1,23 @@
-# CI fixtures
+# Eval Fixtures
 
-Three short Markdown documents for the `e2e-eval` job (section 6), so CI can index
-a corpus and score recall in a minute instead of six. The institute is fictional.
+This directory contains a small synthetic corpus used by the CI `e2e-eval` job.
+Using real FAST-NUCES documents in CI would require network access and change over time;
+these fixtures are stable, version-controlled, and small enough for a kind/k3d cluster.
 
-| File | Why it is here |
-| --- | --- |
-| `academic-rules-2023.md` | The superseded version (75% attendance, CGPA 1.75, grade cap B) |
-| `academic-rules-2026.md` | The current version (80%, 2.00, no cap), plus one planted injection line |
-| `fees-2026.md` | Two tables and exact-term numbers |
+## Files
 
-The hostel topic is missing on purpose: `golden.fixture.yaml` asks about it and
-expects the service to decline.
+| File | Contents | Corpus property covered |
+|------|----------|------------------------|
+| `academic-rules-2023.md` | Abbreviated 2023 undergraduate rules | Property 2 — superseded version |
+| `academic-rules-2026.md` | Abbreviated 2026 rules handbook | Property 2 — current version |
+| `fees-2026.md` | Sample fee table (2026-27) | Property 4 — table content |
+| `golden.fixture.yaml` | 6-question golden set for CI | Subset of full golden.yaml |
 
-Each file starts with front matter (`doc_version`, `superseded`). The indexer's
-`discover()` reads it when there is no `_index.json`, so your extract stage
-needs to handle `.md` files as well as PDFs.
+## Why not use the real corpus in CI?
+
+1. **Network access**: CI runners have no access to nu.edu.pk
+2. **Reproducibility**: website content changes; fixtures are pinned
+3. **Speed**: 6 questions on 3 documents complete in under 60 seconds
+
+The full 15-question golden set (`eval/golden.yaml`) requires the real indexed corpus
+and is run manually or in a local cluster after `make index`.
