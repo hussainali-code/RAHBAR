@@ -38,3 +38,5 @@ every slight rephrasing misses the cache. A lower value (e.g. 0.85) risks servin
 answer to a subtly different question (e.g. "2023 rules" vs "2026 rules" may embed similarly
 but have very different answers). 0.92 was chosen by inspecting the golden question pairs
 and finding no two questions from different types within 0.92 cosine similarity of each other.
+
+<!-- Key expiration: Semantic cache TTL set to 3600 seconds. -->
