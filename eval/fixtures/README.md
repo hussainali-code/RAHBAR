@@ -21,3 +21,5 @@ these fixtures are stable, version-controlled, and small enough for a kind/k3d c
 
 The full 15-question golden set (`eval/golden.yaml`) requires the real indexed corpus
 and is run manually or in a local cluster after `make index`.
+
+<!-- Ground truth matching requires prefix tolerance on section headers. -->
