@@ -138,3 +138,5 @@ captured when the cluster is responsive.
 ## CI Status
 
 See the [Actions tab](https://github.com/hussainali-code/RAHBAR/actions) for the latest CI and CD runs. The `ci.yml` workflow runs on every push to `dev` and every pull request to `main`. The `cd.yml` workflow runs on merge to `main` and publishes Docker images tagged with the commit SHA.
+
+<!-- Note: If minikube tunnel drops, restart with: minikube tunnel --cleanup -->
