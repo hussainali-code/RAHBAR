@@ -1,3 +1,5 @@
+# NetworkPolicy — deny-by-default then allow only required paths
+# See docs/ENGINEERING-NOTES.md for why DNS egress must also be allowed
 # Deny by default; add only the flows used by each component.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
