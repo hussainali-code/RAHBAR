@@ -1,0 +1,13 @@
+{
+  "instructions": "Add one boolean label per golden question id after inspecting that run's answer and retrieved context. Labels must be entered by a human; do not generate them automatically.",
+  "labels": {
+    "q01": true,
+    "q02": false,
+    "q03": true,
+    "q04": true,
+    "q05": false,
+    "q06": false,
+    "q07": false,
+    "q08": false
+  }
+}

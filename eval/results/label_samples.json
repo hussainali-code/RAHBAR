@@ -1,0 +1,386 @@
+[
+  {
+    "id": "q01",
+    "question": "What CGPA does an undergraduate student need to maintain to avoid academic warning?",
+    "expect": "2.00",
+    "answer": "2.0",
+    "contexts": [
+      {
+        "chunk_id": "prospectus-2026-academic-31e92e4fbe7bb635",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "3.99 would be included in the Dean's d) If the Warning Count becomes and FYP-II. To register for FYP-I, a",
+        "page": 2,
+        "score": 0.7335741499999999,
+        "text": "List of Honors which shall be three, admission of the student in student must have passed all maintained in each campus at a the University is closed. courses shown for the first six prominent place to give recognition e) If after receiving warning, semesters in the study plan of to their distinguished performance. The Dean's list will be issued and CGPA improves and equals or his/her degree program. The displayed after each semester and a exceeds the required minimum, Head of Department can allow recognitioncertificate will be issued. the Warning Count is reset to zero. registration in cases where there Student's name is also placed on the is deficiency of one course. The University's website. Only those"
+      },
+      {
+        "chunk_id": "prospectus-2026-academic-d4e10ca0c611e6d1",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "13. Registration of Students under",
+        "page": 2,
+        "score": 0.71944392,
+        "text": "The following honours are stated withdraw from any course in the Warning on the degree issued to such high first semester. a) Must register for all such courses, achievers. b) Application for withdrawal from in which the grade was F or U. course(s) must be countersigned CGPA 3.90 to 4.00 Summa Cum Laude b) Should register for all such by the parent or the guardian of CGPA 3.75 to 3.89 M agna Cum Laude courses, in which the grade was D, the student. CGPA 3.60 to 3.74 Cum Laude D+ or C-. c) Request for withdrawal must be c) Should not register for more than submitted to the Head of"
+      },
+      {
+        "chunk_id": "grading-page_html-734186608a43379e",
+        "source": "grading-page.html",
+        "section": "General",
+        "page": 1,
+        "score": 0.71823418,
+        "text": "A | 4.00 | Excellent A- | 3.67 | Very Good B+ | 3.33 | Very Good B | 3.00 | Good B- | 2.67 | Average C+ | 2.33 | Below Average C | 2.00 | Adequate C- | 1.67 | Pass D+ | 1.33 | Pass D | 1.00 | Pass Letter grades for MBA & MS programs Grade | Points | Interpretation A+ | 4.00 | Excellent A | 4.00 | Excellent A- | 3.67 | Very Good B+ | 3.33 | Good B | 3.00 | Average B- | 2.67 | Below Average C+ | 2.33 | Adequate C | 2.00 | Pass Letter grades for PhD programs Grade | Points | Interpretation A+ | 4.00 | Excellent A | 4.00 | Excellent A- | 3.67 | Very Good B+ | 3.33 | Good B | 3.00 | Average B- | 2.67 | Below Average The Following grades are common for all degree programs: Grade | Points | Interpretation CR | - | Continuing Research F | 0.00 | Fail FA | 0.00 | Faill (Attendance Shortage) I | - | Incomplete W | - | Withdrawn Grades CR, I and W are not used in computing SGPA or the CGPA. Warning/Probation At the end of every semester (including the first semester and summer semesters), warning is issued provided the CGPA of a student is less than the minimum required for the degree program. A student with a warning cannot register in a subsequent semester without approval of the relevant Head of Department or any other senior faculty nominated by him. After each semester (including the summer or the first semester), if the CGPA of a student is less than the required minimum, the Warning Count increases by one. If Warning Count becomes three, the admission of student at the University is closed. If the CGPA equals or exceeds the required minimum, the Warning Count becomes zero. Programs | Minimum CGPA required to avoid Warning BBA/BS | 2.0 MBA/MS | 2.5 PhD | 3.0 The admission will be cancelled automatically after completion of maximum duration allowed to earn a degree. Repeating a Course A student can repeat a course if that course has not been passed or the student desires to improve his/her grade. A student must repeat all failed courses. Students under warning must repeat such passed courses, in which their GPA is less than"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--a253e3416cddba32",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.22 Failure to meet attendance requirements in a course will",
+        "page": 11,
+        "score": 0.7141717000000001,
+        "text": "(CGPA). The SGPA indicates the GPA of courses completed in render the student ineligible to appear in the final examination a semester, whereas the CGPA provides the cumulative GPA of the concerned course. Consequently, the student will be of all courses completed so far by a student. assigned F/A grade in the course. Interpretation of Letter Grades Bachelor\u2019s Degree Requirements"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--a50f0ee4decc8af1",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.25 Minimum Cumulative Grade Point Average (CGPA) of 2.00 is",
+        "page": 10,
+        "score": 0.71021438,
+        "text": "required for graduation. 4 Undergraduate Academic Rules and Regulations 2026 Attendance Requirements 2. Grading and GPA Calculations"
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "question": "What is the maximum number of credit hours an undergraduate student can register in a regular semester?",
+    "expect": "18",
+    "answer": "6",
+    "contexts": [
+      {
+        "chunk_id": "academic-rules-handbook--d59bafaccd1bbfb0",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "3.7 Exemption of courses studied at another University cannot be",
+        "page": 14,
+        "score": 0.79307622,
+        "text": "given to more than 50% of the total credit hours of the degree program. 8 Undergraduate Academic Rules and Regulations 2026"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--1a02c3f0d455257e",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.23 The minimum duration of a Bachelor\u2019s degree is four",
+        "page": 10,
+        "score": 0.7446466,
+        "text": "academic years (8 regular semesters) and a maximum time limit of 6 years, further extendable for one year with the approval of Statutory Bodies."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--eb4851ab61167b0b",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.16 A class can be scheduled for 1\u00bd hour period, that is, for",
+        "page": 8,
+        "score": 0.7379701000000001,
+        "text": "designated as a (3+1) credit hour course. duration of 80 to 90 minutes with the approval of the Head of the Department. Scheduling of Classes"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--864b24b872aa0548",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.16 A class can be scheduled for 1\u00bd hour period, that is, for",
+        "page": 9,
+        "score": 0.7379701000000001,
+        "text": "designated as a (3+1) credit hour course. duration of 80 to 90 minutes with the approval of the Head of the Department. Scheduling of Classes"
+      },
+      {
+        "chunk_id": "prospectus-2026-academic-3954245a8d61b521",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "9. Rector's List of Honours All students are required to more than two courses are not",
+        "page": 2,
+        "score": 0.7230878000000001,
+        "text": "The name of an undergraduate register for normal course load, allowed registration in FYP-I. student is placed on the Rector's except those on academic Students on academic warning List, if his/her SGPA is 4.00 in a warning. The recommended cannot register for FYP-I. semester. The student receives a registration procedure is as Registration in FYP-II is allowed Certificate and his/her name is follows: only after successful completion also placed on the University's a) Clear all previous fees and of FYP-I. website. Only those students are dues before registration. included in this list who have b) First semester students 15. Adding or Dropping a Course completed the semester with should register through the The request should be made regular course load prescribed in Academic Office. All other within the first two weeks of a the study plan. students should register semester. Approval of the Head of online. Department is essential. Students"
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "question": "What numerical grade range corresponds to letter grade A in FAST-NUCES grading system?",
+    "expect": "86",
+    "answer": "{ 4.00, 4.00 }",
+    "contexts": [
+      {
+        "chunk_id": "prospectus-2026-academic-252c739894a40d2c",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "7. Grade Point Average",
+        "page": 1,
+        "score": 0.70187116,
+        "text": "corresponding numeric points. The Grade Point Average (GPA)"
+      },
+      {
+        "chunk_id": "grading-page_html-1250f629bd510e6c",
+        "source": "grading-page.html",
+        "section": "General",
+        "page": 1,
+        "score": 0.70141196,
+        "text": "\ufeff Academic Grading Academic Grading Home Student Academic Grading The performance of students is assessed during the semester through mid term tests, assignments, quizzes, case studies or any other method considered appropriate by the course instructor and the University, This shall be communicated to the students at the start of a course. For almost all courses, the semester work will contribute 50% towards the final grade, while the final examination will contribute the remaining 50% of the total marks. A letter grade will be awarded to each student based on his/her overall academic performance in a course. Description of Grades The Grade Point Average calculation ensures a continuous scale for the respective grades. The grade issued by the University will be final. Two types of averages will be computed for the grades obtained by each student, the Semester Grade Point Average (SGPA) and the Cumulative Grade Point Average (CGPA). SGPA is the weighted average of grade points earned in a semester. The weights are taken as the ratio of course credits to the total credits taken by the student in the semester. SGPA is the weighted average of grade points earned in a semester. The weights are taken as the ratio of course credits to the total credits taken by the student in the semester. CGPA is the weighted average of all the courses taken so far. For repeat courses, only the most recent grade points are used, even if they are less than the earlier attempts. The following points need to be noted: \"W\" will appear as a grade in the transcript like any other grade. \"I\" will appear as a temporary grade in the transcript subject to change to the grade awarded. Grade \u201cI\u201d shall automatically convert to an \u201cF\u201d grade before the end of the next semester. Repeat courses will be indicated on the transcript together with the repeat count. \"S\" or \"U\" is awarded for PhD Thesis work only and is not considered in CGPA calculation. Letter Code Interpretation Letter grades for BBA & BS programs Grade | Points | Interpretation A+ | 4.00 | Excellent A | 4.00 | Excellent A- | 3.67 | Very Good B+ | 3.33 | Very Good B | 3.00 | Good B- | 2.67 | Average C+ | 2.33 | Below Average C | 2.00 | Adequate C- | 1.67 | Pass D+ | 1.33 | Pass D |"
+      },
+      {
+        "chunk_id": "prospectus-2026-academic-85b65aa1b473369f",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "General",
+        "page": 1,
+        "score": 0.69275117,
+        "text": "FAST-NUCES Academic Rules and Regulations Letter grades for MS & MBA pr ograms:"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--7eabb04a633d2149",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.2 The semester work will normally contribute 50% towards the 5.9 A student may repeat any course to improve CGPA.",
+        "page": 25,
+        "score": 0.68635046,
+        "text": "final grade, while the final examination will contribute the remaining 50% of the total marks. A letter grade will be 5.10 When a student repeats a course whose post-requisite awarded to each student based on his/her overall academic course(s) s/he has passed, s/he must give a written performance in a course. undertaking that if s/he fails the course, grades in all post- requisite courses will be changed to F grade."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--86f74c554ac72307",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "2.11 For PhD. thesis 1-IV, a student will be assigned either",
+        "page": 13,
+        "score": 0.6731895800000001,
+        "text": "B 3.00 D 1.00 \u201cSatisfactory\u201d (S) or Unsatisfactory (U) grade. B- 2.67 F 0.00 GPA Calculation"
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "What happens if an undergraduate student fails a required core course twice?",
+    "expect": "repeat",
+    "answer": "The new grade will be used for CGPA calculation.",
+    "contexts": [
+      {
+        "chunk_id": "grading-page_html-6e6f7a12ec681e21",
+        "source": "grading-page.html",
+        "section": "General",
+        "page": 1,
+        "score": 0.7294019,
+        "text": "to earn a degree. Repeating a Course A student can repeat a course if that course has not been passed or the student desires to improve his/her grade. A student must repeat all failed courses. Students under warning must repeat such passed courses, in which their GPA is less than the minimum CGPA required for their degree. For example, MS students under warning (CGPA less than 2.50) must repeat courses in which their GPA is less than 2.50 (i.e. C or C- grade). Incomplete Course A student may request an extension in the final examination for genuine reasons subject to the following. An \"I\" grade will be given for the affected course provided he/she has satisfactorily met all other requirements for the course except the final examination. The \"I\" grade will be converted to appropriate grade before the end of next semester."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--40bbc2fac042c826",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.3 Any deviation from Rule 5.2 above if necessitated by the",
+        "page": 25,
+        "score": 0.70703882,
+        "text": "nature of course will be made with the approval of Dean of the 5.11 If a student repeats a failed course, the new grade will be used Faculty. for CGPA calculation, but if a student takes a new course in lieu of the course in which s/he failed, both the grades will be Academic Warning/Probation used for CGPA calculation."
+      },
+      {
+        "chunk_id": "prospectus-2026-academic-0c2d41c799a06f19",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "17. Repeating a Course any of the above four 20. Transfer of Students between",
+        "page": 3,
+        "score": 0.7062803,
+        "text": "A student must repeat all failed categories Campuses courses. Students under warning Request of a student for transfer b) Students can repeat only should also repeat such passed from one campus of the such courses, in which they courses in which their GPA was University to another will be has registered in a previous less than the minimum CGPA considered only on the following required for their degree. A semester and was awarded a grounds: student can also repeat a course letter grade. a) Death of a parent. if S(he) desire to improve his/her c) The contact hours per week b) Posting of a parent to the city grade. Only the most recent grade where the transfer is desired. during the Summer Semester is used in calculating the CGPA. A c) Marriage of a female student. will be doubled to ensure that repeat count appears on the the course is completely transcript for all repeated Transfer shall not be considered taught in summer (with half courses. in the following cases: the duration as compared to a) The student is under"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--4356b9d093fc0bea",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.1 The performance of students is assessed during the semester",
+        "page": 25,
+        "score": 0.6967188,
+        "text": "Repeating a Course through midterm exams, assignments, quizzes, case studies or any other method considered appropriate by the course 5.8 Any failed or missed course from a previous semester should instructor and the University and communicated to the become mandatory in the subsequent semester (if Offered), students at the start of a course. and students should not be allowed to skip its registration."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--16e4b4b63c09be10",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.24 When a student is readmitted with credit exemptions from a B+, B, B- Good",
+        "page": 11,
+        "score": 0.68993074,
+        "text": "previous admission, the maximum duration allowed to C+, C Adequate complete the degree will be counted from the date of first C-, D+, D Pass, the student may repeat the course admission. F Fail FA Fail due to shortage of attendance"
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "What is the minimum percentage of class attendance required to be eligible for the final examination?",
+    "expect": "80",
+    "answer": "false",
+    "contexts": [
+      {
+        "chunk_id": "academic-rules-handbook--cf6a156ce025d45d",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.22 Failure to meet attendance requirements in a course will",
+        "page": 10,
+        "score": 0.70359337,
+        "text": "render the student ineligible to appear in the final examination of the concerned course. Consequently, the student will be assigned F/A grade in the course. Bachelor\u2019s Degree Requirements"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--fb8bd3a5bbb6185f",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.20 A student can only register for courses for which he/she has",
+        "page": 9,
+        "score": 0.7029851,
+        "text": "passed all the pre-requisite courses as specified in the c) The academic office will be informed before the approved curriculum. cancellation of class so that students are notified well in time. U ndergraduate Academic Rules and Regulations 2026 3 Attendance Requirements"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--a50f0ee4decc8af1",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.25 Minimum Cumulative Grade Point Average (CGPA) of 2.00 is",
+        "page": 10,
+        "score": 0.7021647,
+        "text": "required for graduation. 4 Undergraduate Academic Rules and Regulations 2026 Attendance Requirements 2. Grading and GPA Calculations"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--16e4b4b63c09be10",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "1.24 When a student is readmitted with credit exemptions from a B+, B, B- Good",
+        "page": 11,
+        "score": 0.70069426,
+        "text": "previous admission, the maximum duration allowed to C+, C Adequate complete the degree will be counted from the date of first C-, D+, D Pass, the student may repeat the course admission. F Fail FA Fail due to shortage of attendance"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--be62497c2acfe18c",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.2 The semester work will normally contribute 50% towards the",
+        "page": 24,
+        "score": 0.69983304,
+        "text": "final grade, while the final examination will contribute the remaining 50% of the total marks. A letter grade will be awarded to each student based on his/her overall academic performance in a course."
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "question": "What is the procedure for appealing an examination grade or requesting a recheck?",
+    "expect": "recheck",
+    "answer": "The evidence does not provide a clear procedure for appealing an examination grade or requesting a recheck.",
+    "contexts": [
+      {
+        "chunk_id": "academic-rules-handbook--45a24e6ce02ed338",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.24 A student who has not viewed his final exam paper in the",
+        "page": 27,
+        "score": 0.7228961,
+        "text": "Rechecking of Final Exams scheduled paper viewing session may also request rechecking of the final examination by paying the prescribed fee."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--2c4ba6a7771021a1",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.23 Examination Office will inform the student about the outcome",
+        "page": 27,
+        "score": 0.7181759999999999,
+        "text": "to the concerned course instructor or staff supervising the of the rechecking application. paper viewing session."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--b81ab8bc287973b6",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.18 Objections to grading/evaluation must be submitted in writing",
+        "page": 26,
+        "score": 0.71719265,
+        "text": "to the concerned course instructor or staff supervising the paper viewing session. Rechecking of Final Exams"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--812898a13a1e799e",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.15 Late holding of examination must take place as soon as",
+        "page": 27,
+        "score": 0.7054286599999999,
+        "text": "possible, but not later than one week before the start of the a) Committee should recount marks awarded by the next regular semester. The grade in the course should be concerned instructor. finalized before the start of next semester. Complete b) Unmarked question or part should be sent to the Transparency in Evaluation instructor for checking/marking."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--4b3767e5c1218ea0",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "5.14 The standing of a student in the pre-final semester work",
+        "page": 27,
+        "score": 0.6967578,
+        "text": "evaluation cannot be altered. 5.22 Committee should adhere to the following guidelines to handle rechecking cases:"
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "What are the grounds for immediate suspension under the student disciplinary code?",
+    "expect": "suspension",
+    "answer": "None of the above",
+    "contexts": [
+      {
+        "chunk_id": "academic-rules-handbook--d42de8a45246f449",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "3.20 FYP credits are not transferable.",
+        "page": 17,
+        "score": 0.77529287,
+        "text": "a) The student is under disciplinary punishment. Readmission in a different Degree Program b) Disciplinary action is pending against the student."
+      },
+      {
+        "chunk_id": "student-handbook-jun-202-49b43820cc75ffca",
+        "source": "student-handbook-jun-2026.pdf",
+        "section": "9. Failure to meet the code of conduct as laid down by the",
+        "page": 23,
+        "score": 0.7415394799999999,
+        "text": "punishment will be award of \u2018F\u2019 University. Such transfer will result in closing of admission at this grade in that course. University. Such a student may be considered for re-admission, provided the following conditions are satisfied. If the Head of Department refers the matter to the Disciplinary Committee of the Campus (CDCError! Bookmark not defined.), \u2022 The student has been pursuing studies in the same then the minimum punishment will be award of \u2018F\u2019 grade in all the discipline he was enrolled at NUCES during the period of courses taken in that semester. The CDC may recommend absence from the University. suspension for one or two semesters or expulsion from the \u2022 The request for re-admission is made within one year of university. the date of closing of admission. University will use its All disciplinary Committee recommendations of suspension or discretion in deciding about the transfer of credits from expulsion of a student must be approved by the Rector. the migrated institution. Change of Discipline: A student may apply for change of discipline subject to completion of certain requirements as per university policy. Student Handbook 2026 17 V - EXAMINATION RULES 10. During examination, do not talk or whisper, turn your eyes or head away from your own answer book. Any evidence of cheating will earn you \u201cF\u201d grade as minimum penalty. Students are not allowed to take books, files, bags, mobile phones, data recording devices or any other material in the 11. Following actions are strictly prohibited during Examination Hall. examination:"
+      },
+      {
+        "chunk_id": "prospectus-2026-academic-478b326c0766e681",
+        "source": "prospectus-2026-academic-rules-and-regulations.pdf",
+        "section": "32. Academic Dishonesty are against the interest and of the University is provided here for",
+        "page": 5,
+        "score": 0.7368335699999999,
+        "text": "Students must refrain from reputation of the University. ready reference. All activities of the unfair means in quizzes, d) Use of unfair means or University shall be governed by the assignments, and exams. The breach of norms rules and regulations of the minimum punishment for using e) Improper behavior in or University. In case of ambiguity or unfair means is award of zero outside the classroom non-existence of rules, the final marks in that test, assignment, f) Any act of d is honesty authority for interpretation and midterm, 01 final examinations. If g) Association with actions decision shall rest with the University. the Course Instructor refers the which are harmful to good. matter to the Disciplinary h) F a i l u r e a c a d e m i c Committee of the Department, environment to meet the then the maximum punishment code of conduct specified by can be an award of 'F' grade in the University that course. If the Head of Department refers the matter to the Disciplinary Committee of the Campus, then 'F' grade may be awarded in all courses taken in that semester, and it may also result in suspension/expulsion from the university. Prospectus 2026 221"
+      },
+      {
+        "chunk_id": "student-handbook-jun-202-d8de3c1e288c20bd",
+        "source": "student-handbook-jun-2026.pdf",
+        "section": "5. Any individual who attempts to disrupt the community",
+        "page": 8,
+        "score": 0.72865438,
+        "text": "structure of the university will be liable for appropriate disciplinary action."
+      },
+      {
+        "chunk_id": "student-handbook-jun-202-f9d92b70130fbbe9",
+        "source": "student-handbook-jun-2026.pdf",
+        "section": "5. Any individual who attempts to disrupt the community",
+        "page": 9,
+        "score": 0.72865438,
+        "text": "structure of the university will be liable for appropriate disciplinary action."
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "question": "What is the tuition fee per credit hour for the BS Computer Science program?",
+    "expect": "fee",
+    "answer": "Not specified",
+    "contexts": [
+      {
+        "chunk_id": "academic-rules-handbook--d59bafaccd1bbfb0",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "3.7 Exemption of courses studied at another University cannot be",
+        "page": 14,
+        "score": 0.6349945699999999,
+        "text": "given to more than 50% of the total credit hours of the degree program. 8 Undergraduate Academic Rules and Regulations 2026"
+      },
+      {
+        "chunk_id": "fee-structure-page_html-384ed345d204e5ce",
+        "source": "fee-structure-page.html",
+        "section": "General",
+        "page": 1,
+        "score": 0.6247506,
+        "text": "\ufeff Fee Structure Fee Structure Home Admissions Fee Structure Admission Fee Admission Fee of Rs 30,000 is payable once at the time of admission. If a graduate of this University is admitted to a higher degree program, then admission fee is not payable again. Security Deposit A refundable security deposit of Rs 20,000 is also payable at the time of admission. Tuition Fee (w.e.f. Fall 2026 semester) Tuition Fee is payable in full before the start of each semester. Annual revision will be applicable as per University Internal Rules. For the academic year 2026-27 the tuition fee per credit hour applicable to all batches is as follows: Program | Fee BBA / BS | Rs. 12,000 MBA / MS | Rs. 12,000 PhD | Rs. 12,000 Student Activities Fund To support co-curricular and extra-curricular activities a Student Activities Fund has been formed. Students contribute Rs 2,500 towards Students Activities Fund per semester. Miscellaneous Fees Additional Transcript Fee | Rs. 300 Campus Transfer Fee | Rs. 5,000 Temporary Campus Transfer Fee | Rs. 2,000 Degree Correction Fee | Rs. 2,000 Semester Freeze Fee (within two weeks of start of classes) | Rs. 2,000 Late Registration Fee/Freeze Fee/Course Withdrawal (After second week of start of classes) | 5,000 Retake Sessional Exam Fee (Per Course) | Rs. 2,000 Retake Final Exam Fee (Per Course/Lab) | Rs. 2,000 Paper Rechecking Fee (Per Course/Lab) | Rs. 500 Issuance of Certificate/Letter Fee | Rs. 300 Applicant Admission Fee | Rs. 3,000 These fees are non-refundable. Fee Refund Policy 1. Admission Fee is non-refundable. 2. Security deposit is refundable at the time of completion of degree or closing of admission. 3. Tuition Fee is refunded in accordance with the guidelines of Higher Education Commission (HEC). Timeline | Percentage of Fee Upto 10th day of commencement of classes | 100% Fee Refund Upto 15th day of commencement of classes | 80% Fee Refund Upto 20th day of commencement of classes | 60% Fee Refund Upto 30th day of commencement of classes | 50% Fee Refund 31st day onwards of commencement of classes | No Refund Note: Days shall be counted including working days and holidays. After declaration of FSc/A Level/Equivalent result, admission of a student stands cancelled if he/she fails to meet the required eligibility requirement for admission. The fee refund is calculated from the date of his/her result announcement. Payment Instructions Fee can be paid using any"
+      },
+      {
+        "chunk_id": "academic-rules-handbook--e29067a56f619475",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "2.5 Where P1, P2, P3 and P4 are the grade points earned in",
+        "page": 12,
+        "score": 0.61931777,
+        "text": "courses, while C1, C2, C3, C4 are the credit hours of respective course studied in the semester and C is the number of total credits attempted in the semester, that is, C= C1+C2+C3+C4."
+      },
+      {
+        "chunk_id": "academic-rules-handbook--ae98efda0f14d8dd",
+        "source": "academic-rules-handbook-jun-2026.pdf",
+        "section": "2.5 Where P1, P2, P3 and P4 are the grade points earned in",
+        "page": 13,
+        "score": 0.61931777,
+        "text": "courses, while C1, C2, C3, C4 are the credit hours of respective course studied in the semester and C is the number of total credits attempted in the semester, that is, C= C1+C2+C3+C4."
+      },
+      {
+        "chunk_id": "student-handbook-jun-202-d0a66467a0b18e57",
+        "source": "student-handbook-jun-2026.pdf",
+        "section": "18. It is generally recommended that students only take the",
+        "page": 10,
+        "score": 0.6193064500000001,
+        "text": "recommended course load per semester (5 courses for BS"
+      }
+    ]
+  }
+]

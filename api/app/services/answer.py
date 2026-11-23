@@ -130,6 +130,7 @@ def answer_question(
                 section=p.section,
                 page=p.page,
                 score=p.score,
+                text=p.text,
             )
             for p in passages
         ],
