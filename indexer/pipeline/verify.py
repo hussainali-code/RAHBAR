@@ -1,34 +1,63 @@
 """Stage 1.5: Verification stage (Paper Section 4.2.2).
 
-Runs after extraction and before chunking.
-Every document is evaluated against four checks:
-1. Quality: empty, garbled, or failed extraction.
-2. Completeness: required metadata present (source, title, date/version, page count) and text not truncated.
-3. Recency: detection of superseded versions or older documents when newer versions exist.
-4. Uniqueness: exact duplicates by SHA-256 hash and near-duplicates by token/embedding similarity.
-
-Documents that fail any check are quarantined and not indexed.
-Outputs a structured verification report per run.
+Runs after extraction and before chunking. Every document is evaluated against
+four checks: quality, completeness, recency and uniqueness. Uniqueness uses
+SHA-256 for exact duplicates and embedding cosine similarity for semantic
+near-duplicates. Failures are copied to quarantine and excluded from indexing.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
-import os
+import math
 import re
 import shutil
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .models import Document
 
 
+EmbedBatch = Callable[[list[str]], list[list[float]]]
+
+_MONTHS = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+
+
+def version_key(version: str) -> tuple[tuple[int, ...], str]:
+    numbers = tuple(int(part) for part in re.findall(r"\d+", version or ""))
+    return (numbers, (version or "").lower())
+
+
+def document_family(source: str, meta: dict[str, Any] | None = None) -> str:
+    meta = meta or {}
+    explicit = meta.get("family") or meta.get("doc_family")
+    if explicit:
+        return str(explicit).strip().lower()
+    stem = Path(source).stem.lower()
+    stem = re.sub(
+        rf"[-_](?:v?\d+|20\d{{2}}|\d{{4}}-\d{{2}}|{_MONTHS})(?:[-_].*)?$",
+        "",
+        stem,
+    )
+    return stem or Path(source).stem.lower()
+
+
+def cosine_similarity(left: list[float], right: list[float]) -> float:
+    if not left or not right:
+        return 0.0
+    dot = sum(a * b for a, b in zip(left, right))
+    norm_left = math.sqrt(sum(a * a for a in left))
+    norm_right = math.sqrt(sum(b * b for b in right))
+    if norm_left == 0 or norm_right == 0:
+        return 0.0
+    return dot / (norm_left * norm_right)
+
+
 @dataclass
 class CheckResult:
-    status: str  # "pass" | "fail" | "warn"
+    status: str
     reason: str
 
 
@@ -48,6 +77,9 @@ class VerificationReport:
     total_passed: int
     total_quarantined: int
     documents: list[DocumentVerification] = field(default_factory=list)
+    reference_documents: int = 0
+    embed_model: str = "unknown"
+    near_duplicate_threshold: float = 0.90
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -55,6 +87,9 @@ class VerificationReport:
             "total_evaluated": self.total_evaluated,
             "total_passed": self.total_passed,
             "total_quarantined": self.total_quarantined,
+            "reference_documents": self.reference_documents,
+            "embed_model": self.embed_model,
+            "near_duplicate_threshold": self.near_duplicate_threshold,
             "documents": [
                 {
                     "source": d.source,
@@ -76,32 +111,24 @@ def compute_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def compute_text_tokens(text: str) -> set[str]:
-    """Token set for Jaccard near-duplicate comparison."""
-    return set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", text.lower()))
-
-
-def jaccard_similarity(set_a: set[str], set_b: set[str]) -> float:
-    if not set_a or not set_b:
-        return 0.0
-    return len(set_a & set_b) / len(set_a | set_b)
-
-
 class DocumentVerifier:
     def __init__(
         self,
         quarantine_dir: Path | str = "corpus/quarantine",
         archive_dir: Path | str = "corpus/archive",
-        near_duplicate_threshold: float = 0.88,
+        near_duplicate_threshold: float = 0.90,
+        embed_fn: EmbedBatch | None = None,
+        embed_model: str = "unknown",
     ) -> None:
         self.quarantine_dir = Path(quarantine_dir)
         self.archive_dir = Path(archive_dir)
         self.near_duplicate_threshold = near_duplicate_threshold
+        self.embed_fn = embed_fn
+        self.embed_model = embed_model
         self.quarantine_dir.mkdir(parents=True, exist_ok=True)
         self.archive_dir.mkdir(parents=True, exist_ok=True)
 
     def verify_quality(self, doc: Document, raw_bytes: bytes) -> CheckResult:
-        """Check 1: Quality (empty, garbled, or failed extraction)."""
         full_text = " ".join(p.text for p in doc.pages).strip()
         if not full_text:
             return CheckResult(status="fail", reason="Document contains no extractable text (empty)")
@@ -109,38 +136,32 @@ class DocumentVerifier:
         if len(full_text) < 40:
             return CheckResult(status="fail", reason=f"Extracted text too short ({len(full_text)} chars)")
 
-        # Check for garbled / high proportion of unprintable characters
         non_printable = sum(1 for c in full_text if not c.isprintable() and c not in "\n\r\t")
-        if len(full_text) > 0 and (non_printable / len(full_text)) > 0.15:
+        if (non_printable / len(full_text)) > 0.15:
             return CheckResult(
                 status="fail",
                 reason=f"High proportion of garbled/unprintable characters ({non_printable}/{len(full_text)})",
             )
 
-        # Check if raw bytes indicate corruption or truncated EOF
         if raw_bytes.startswith(b"%PDF-") and b"%%EOF" not in raw_bytes[-4096:]:
             return CheckResult(status="fail", reason="Corrupted or prematurely truncated PDF structure")
 
         return CheckResult(status="pass", reason="Text extracted cleanly and exceeds quality threshold")
 
     def verify_completeness(self, doc: Document, meta: dict[str, Any]) -> CheckResult:
-        """Check 2: Completeness (required metadata present: source, title, version, page count; not truncated)."""
         missing = []
         if not doc.source:
             missing.append("source")
 
         title = meta.get("title") or meta.get("name")
-        if not title:
-            # Check if source filename serves as title, or front-matter title missing
-            if not meta.get("file"):
-                missing.append("title")
+        if not title and not meta.get("file"):
+            missing.append("title")
 
         version = doc.doc_version or meta.get("doc_version")
         if not version or version == "unknown":
             missing.append("doc_version")
 
-        page_count = len(doc.pages)
-        if page_count < 1:
+        if len(doc.pages) < 1:
             missing.append("page_count")
 
         if missing:
@@ -149,14 +170,13 @@ class DocumentVerifier:
                 reason=f"Missing mandatory metadata fields: {', '.join(missing)}",
             )
 
-        # Check for explicit truncation markers
         full_text = " ".join(p.text for p in doc.pages)
         if "[TRUNCATED]" in full_text or "[FILE CORRUPTED AT BYTE" in full_text:
             return CheckResult(status="fail", reason="Document contains explicit truncation marker")
 
         return CheckResult(
             status="pass",
-            reason=f"All metadata present (source, version={version}, pages={page_count}); text intact",
+            reason=f"All metadata present (source, version={version}, pages={len(doc.pages)}); text intact",
         )
 
     def verify_recency(
@@ -165,54 +185,61 @@ class DocumentVerifier:
         meta: dict[str, Any],
         corpus_versions: dict[str, str],
     ) -> CheckResult:
-        """Check 3: Recency (newer version of the same document detected)."""
-        base_name = meta.get("family") or re.sub(r"[-_](20\d\d|aug|jun|sep|v\d+).*", "", doc.source, flags=re.I)
-        curr_ver = doc.doc_version or "2026"
+        if not doc.doc_version or doc.doc_version == "unknown":
+            return CheckResult(status="warn", reason="Version unknown; recency could not be evaluated")
 
-        known_latest = corpus_versions.get(base_name)
-        if known_latest and known_latest > curr_ver and doc.superseded:
+        family = document_family(doc.source, meta)
+        known_latest = corpus_versions.get(family)
+        if not known_latest or version_key(known_latest) <= version_key(doc.doc_version):
+            if doc.superseded:
+                return CheckResult(
+                    status="warn",
+                    reason=f"Marked superseded but no newer version found for family '{family}'",
+                )
+            return CheckResult(status="pass", reason=f"Document version {doc.doc_version} is current")
+
+        if doc.superseded:
             return CheckResult(
                 status="pass",
-                reason=f"Document is recognized as superseded by newer version ({known_latest} > {curr_ver})",
+                reason=f"Document is recognized as superseded by newer version ({known_latest} > {doc.doc_version})",
             )
 
-        # If a newer version exists but this one claimed not to be superseded:
-        if known_latest and known_latest > curr_ver and not doc.superseded:
-            return CheckResult(
-                status="warn",
-                reason=f"Newer version {known_latest} exists for family '{base_name}'; marking as superseded",
-            )
-
-        return CheckResult(status="pass", reason=f"Document version {curr_ver} is current or properly flagged")
+        return CheckResult(
+            status="warn",
+            reason=f"Newer version {known_latest} exists for family '{family}'; archiving and marking superseded",
+        )
 
     def verify_uniqueness(
         self,
         doc: Document,
         path: Path,
         seen_hashes: dict[str, str],
-        seen_token_sets: dict[str, set[str]],
+        seen_embeddings: dict[str, list[float]],
+        embedding: list[float],
     ) -> CheckResult:
-        """Check 4: Uniqueness (exact duplicates by hash, near-duplicates by token/content similarity)."""
         sha = compute_sha256(path)
         if sha in seen_hashes:
-            dup_source = seen_hashes[sha]
             return CheckResult(
                 status="fail",
-                reason=f"Exact duplicate (SHA-256 {sha[:12]}...) of previously seen document '{dup_source}'",
+                reason=f"Exact duplicate (SHA-256 {sha[:12]}...) of previously seen document '{seen_hashes[sha]}'",
             )
 
-        # Near-duplicate check
-        doc_tokens = compute_text_tokens(" ".join(p.text for p in doc.pages))
-        for existing_source, tokens in seen_token_sets.items():
-            sim = jaccard_similarity(doc_tokens, tokens)
-            if sim >= self.near_duplicate_threshold:
+        if not embedding:
+            return CheckResult(status="fail", reason="Near-duplicate check unavailable: no embedding was supplied")
+
+        for existing_source, other in seen_embeddings.items():
+            similarity = cosine_similarity(embedding, other)
+            if similarity >= self.near_duplicate_threshold:
                 return CheckResult(
                     status="fail",
-                    reason=f"Near-duplicate ({sim:.1%} content similarity >= {self.near_duplicate_threshold:.1%}) of '{existing_source}'",
+                    reason=(
+                        f"Near-duplicate (embedding cosine {similarity:.4f} >= "
+                        f"{self.near_duplicate_threshold:.2f}) of '{existing_source}'"
+                    ),
                 )
 
         seen_hashes[sha] = doc.source
-        seen_token_sets[doc.source] = doc_tokens
+        seen_embeddings[doc.source] = embedding
         return CheckResult(status="pass", reason=f"Unique document (SHA-256: {sha[:12]}...)")
 
     def verify_document(
@@ -221,15 +248,15 @@ class DocumentVerifier:
         path: Path,
         meta: dict[str, Any],
         seen_hashes: dict[str, str],
-        seen_token_sets: dict[str, set[str]],
+        seen_embeddings: dict[str, list[float]],
         corpus_versions: dict[str, str],
+        embedding: list[float],
     ) -> DocumentVerification:
         raw_bytes = path.read_bytes() if path.exists() else b""
-
         q_res = self.verify_quality(doc, raw_bytes)
         c_res = self.verify_completeness(doc, meta)
         r_res = self.verify_recency(doc, meta, corpus_versions)
-        u_res = self.verify_uniqueness(doc, path, seen_hashes, seen_token_sets)
+        u_res = self.verify_uniqueness(doc, path, seen_hashes, seen_embeddings, embedding)
 
         checks = {
             "quality": q_res,
@@ -237,24 +264,15 @@ class DocumentVerifier:
             "recency": r_res,
             "uniqueness": u_res,
         }
-
-        # Document fails if quality, completeness, or uniqueness fails
-        # (recency 'warn' triggers auto-supersede, not quarantine)
         passed = (
             q_res.status == "pass"
             and c_res.status == "pass"
             and u_res.status == "pass"
             and r_res.status in ("pass", "warn")
         )
-
         quarantined = not passed
         if quarantined:
-            # Move copy to quarantine
-            target = self.quarantine_dir / path.name
-            try:
-                shutil.copy2(path, target)
-            except Exception:
-                pass
+            shutil.copy2(path, self.quarantine_dir / path.name)
 
         return DocumentVerification(
             source=doc.source,
@@ -268,33 +286,51 @@ class DocumentVerifier:
         self,
         documents: list[tuple[Path, Document, dict[str, Any]]],
         corpus_versions: dict[str, str] | None = None,
+        reference_documents: list[tuple[Path, Document, dict[str, Any]]] | None = None,
     ) -> tuple[list[tuple[Path, Document]], VerificationReport]:
-        """Verify all documents in a batch. Quarantines failures and returns (valid_docs, report)."""
-        seen_hashes: dict[str, str] = {}
-        seen_token_sets: dict[str, set[str]] = {}
-        corp_versions = corpus_versions or {}
+        targets = list(documents)
+        references = list(reference_documents or [])
+        if self.embed_fn is None:
+            raise ValueError("an embedding function is required for embedding-based uniqueness checks")
 
+        all_docs = references + targets
+        texts = [" ".join(p.text for p in doc.pages) for _, doc, _ in all_docs]
+        vectors = self.embed_fn(texts)
+        if len(vectors) != len(texts):
+            raise ValueError(f"embedder returned {len(vectors)} vectors for {len(texts)} documents")
+
+        seen_hashes: dict[str, str] = {}
+        seen_embeddings: dict[str, list[float]] = {}
+        for (ref_path, _, _), vector in zip(references, vectors[: len(references)]):
+            if ref_path.exists():
+                seen_hashes[compute_sha256(ref_path)] = ref_path.name
+            seen_embeddings[ref_path.name] = vector
+
+        target_vectors = vectors[len(references) :]
         results: list[DocumentVerification] = []
         valid_docs: list[tuple[Path, Document]] = []
-
-        for path, doc, meta in documents:
-            v = self.verify_document(
+        for (path, doc, meta), vector in zip(targets, target_vectors):
+            verification = self.verify_document(
                 doc=doc,
                 path=path,
                 meta=meta,
                 seen_hashes=seen_hashes,
-                seen_token_sets=seen_token_sets,
-                corpus_versions=corp_versions,
+                seen_embeddings=seen_embeddings,
+                corpus_versions=corpus_versions or {},
+                embedding=vector,
             )
-            results.append(v)
-            if v.passed:
+            results.append(verification)
+            if verification.passed:
                 valid_docs.append((path, doc))
 
         report = VerificationReport(
             timestamp=datetime.now(timezone.utc).isoformat(),
-            total_evaluated=len(documents),
+            total_evaluated=len(targets),
             total_passed=len(valid_docs),
-            total_quarantined=len(documents) - len(valid_docs),
+            total_quarantined=len(targets) - len(valid_docs),
             documents=results,
+            reference_documents=len(references),
+            embed_model=self.embed_model,
+            near_duplicate_threshold=self.near_duplicate_threshold,
         )
         return valid_docs, report

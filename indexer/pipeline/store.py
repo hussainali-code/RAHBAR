@@ -11,9 +11,7 @@ Implements Paper Section 4.2.3 & 4.2.4:
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import shutil
 import uuid
 from datetime import datetime, timezone
@@ -117,6 +115,38 @@ def archive_superseded_document(doc_path: Path, archive_dir: Path | str = "corpu
     return dest
 
 
+def mark_superseded(settings: IndexerSettings, sources: set[str]) -> int:
+    """Set superseded=True for chunks and state entries that are not re-indexed."""
+    if not sources:
+        return 0
+
+    state = load_index_state(settings.corpus_dir)
+    updated = 0
+    try:
+        collection = get_client(settings).get_collection(settings.collection)
+    except Exception:
+        collection = None
+
+    for source in sources:
+        if collection is not None:
+            try:
+                existing = collection.get(where={"source": source}, include=["metadatas"])
+                ids = existing.get("ids", [])
+                if ids:
+                    metas = [dict(meta) for meta in existing.get("metadatas", [])]
+                    for meta in metas:
+                        meta["superseded"] = True
+                    collection.update(ids=ids, metadatas=metas)
+                    updated += len(ids)
+            except Exception:
+                pass
+        if source in state:
+            state[source]["superseded"] = True
+
+    save_index_state(settings.corpus_dir, state)
+    return updated
+
+
 def store_incremental(
     new_and_modified_chunks: list[Chunk],
     vectors: list[list[float]],
@@ -124,6 +154,7 @@ def store_incremental(
     sources_to_replace: set[str],
     active_sources: set[str],
     doc_hashes: dict[str, str],
+    doc_superseded: dict[str, bool] | None = None,
 ) -> dict[str, Any]:
     """Write changed/new chunks while preserving unchanged data.
     
@@ -176,6 +207,7 @@ def store_incremental(
                 "sha256": doc_hashes.get(src, ""),
                 "chunk_ids": chunk_ids_by_source.get(src, []),
                 "chunk_count": len(chunk_ids_by_source.get(src, [])),
+                "superseded": bool((doc_superseded or {}).get(src, False)),
                 "indexed_at": datetime.now(timezone.utc).isoformat(),
             }
 

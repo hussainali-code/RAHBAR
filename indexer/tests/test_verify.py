@@ -1,15 +1,43 @@
-"""Tests for Stage 1.5 Verification Stage (Assignment 03 Part A1)."""
+"""Tests for Stage 1.5 verification, including embedding-based uniqueness."""
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
+
+from indexer.pipeline.extract import extract
 from indexer.pipeline.models import Document, Page
+from indexer.pipeline.run import discover
 from indexer.pipeline.verify import (
-    CheckResult,
     DocumentVerifier,
-    compute_sha256,
-    jaccard_similarity,
+    cosine_similarity,
+    document_family,
+    version_key,
 )
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _embed(texts: list[str]) -> list[list[float]]:
+    vectors = []
+    for text in texts:
+        low = text.lower()
+        if "grading" in low:
+            vectors.append([1.0, 0.0, 0.0, 0.0])
+        elif "transport" in low or "bus" in low:
+            vectors.append([0.0, 1.0, 0.0, 0.0])
+        elif "library" in low:
+            vectors.append([0.0, 0.0, 1.0, 0.0])
+        elif "fee" in low:
+            vectors.append([0.0, 0.0, 0.0, 1.0])
+        elif "2027" in low:
+            vectors.append([1.0, -1.0, 1.0, -1.0])
+        elif "override" in low or "probation" in low:
+            vectors.append([1.0, -1.0, -1.0, 1.0])
+        else:
+            digest = hashlib.sha256(low.encode("utf-8")).digest()
+            vectors.append([(digest[i] % 7) / 7 for i in range(4)])
+    return vectors
 
 
 def test_quality_check_fails_on_empty_text(tmp_path: Path) -> None:
@@ -38,48 +66,91 @@ def test_completeness_check_detects_missing_metadata(tmp_path: Path) -> None:
 
 
 def test_uniqueness_detects_exact_and_near_duplicates(tmp_path: Path) -> None:
-    verifier = DocumentVerifier(quarantine_dir=tmp_path / "quarantine", near_duplicate_threshold=0.85)
+    verifier = DocumentVerifier(quarantine_dir=tmp_path / "quarantine", near_duplicate_threshold=0.90)
 
     file_a = tmp_path / "doc_a.txt"
     file_a.write_text("FAST NUCES student transport rules and bus pass registration guidelines.", encoding="utf-8")
-
     file_b = tmp_path / "doc_b.txt"
-    file_b.write_text("FAST NUCES student transport rules and bus pass registration guidelines.", encoding="utf-8")
+    file_b.write_text("FAST NUCES transport bus pass guidelines for registered students.", encoding="utf-8")
 
     seen_hashes: dict[str, str] = {}
-    seen_tokens: dict[str, set[str]] = {}
-
+    seen_embeddings: dict[str, list[float]] = {}
     doc_a = Document(source="doc_a.txt", doc_version="2026", superseded=False, pages=[Page("doc_a.txt", 1, file_a.read_text())])
-    res_a = verifier.verify_uniqueness(doc_a, file_a, seen_hashes, seen_tokens)
+    res_a = verifier.verify_uniqueness(doc_a, file_a, seen_hashes, seen_embeddings, [1.0, 0.0])
     assert res_a.status == "pass"
 
     doc_b = Document(source="doc_b.txt", doc_version="2026", superseded=False, pages=[Page("doc_b.txt", 1, file_b.read_text())])
-    res_b = verifier.verify_uniqueness(doc_b, file_b, seen_hashes, seen_tokens)
+    res_b = verifier.verify_uniqueness(doc_b, file_b, seen_hashes, seen_embeddings, [0.99, 0.01])
     assert res_b.status == "fail"
-    assert "Exact duplicate" in res_b.reason
+    assert "Near-duplicate" in res_b.reason and "embedding cosine" in res_b.reason
+
+    file_c = tmp_path / "doc_c.txt"
+    file_c.write_bytes(file_a.read_bytes())
+    doc_c = Document(source="doc_c.txt", doc_version="2026", superseded=False, pages=doc_b.pages)
+    res_c = verifier.verify_uniqueness(doc_c, file_c, seen_hashes, seen_embeddings, [0.0, 1.0])
+    assert res_c.status == "fail"
+    assert "Exact duplicate" in res_c.reason
 
 
-def test_batch_b_verification_quarantines_defective_files(tmp_path: Path) -> None:
-    """Verifies that running verifier against planted defects in Batch B correctly quarantines them."""
+def test_family_and_version_ordering() -> None:
+    assert document_family("academic-rules-handbook-jun-2026.pdf") == "academic-rules-handbook"
+    assert document_family("batch_b_06_academic_rules_2027.md", {"family": "academic-rules-handbook"}) == "academic-rules-handbook"
+    assert version_key("2026-9") < version_key("2026-10")
+    assert version_key("2026-06") < version_key("2027-01")
+
+
+def test_recency_detects_newer_version_with_shared_family(tmp_path: Path) -> None:
+    verifier = DocumentVerifier(quarantine_dir=tmp_path / "quarantine")
+    doc = Document(
+        source="academic-rules-handbook-jun-2026.pdf",
+        doc_version="2026-06",
+        superseded=False,
+        pages=[Page("x", 1, "long enough text")],
+    )
+    res = verifier.verify_recency(doc, {}, {"academic-rules-handbook": "2027-01"})
+    assert res.status == "warn"
+    assert "2027-01" in res.reason
+
+
+def test_batch_b_cross_batch_verification_quarantines_defective_files(tmp_path: Path) -> None:
     quarantine = tmp_path / "quarantine"
-    verifier = DocumentVerifier(quarantine_dir=quarantine)
+    verifier = DocumentVerifier(
+        quarantine_dir=quarantine,
+        embed_fn=_embed,
+        embed_model="test-embedder",
+        near_duplicate_threshold=0.90,
+    )
 
-    batch_b_dir = Path("corpus/batch_b")
-    assert batch_b_dir.exists(), "corpus/batch_b must exist"
-
-    from indexer.pipeline.run import discover
-    from indexer.pipeline.extract import extract
-
+    batch_b_dir = ROOT / "corpus" / "batch_b"
     raw_items = discover(str(batch_b_dir))
-    assert len(raw_items) >= 10, f"Expected at least 10 items in Batch B, got {len(raw_items)}"
+    raw_items.sort(key=lambda item: (0 if str(item[3].get("defect", "")) == "none" else 1, item[0].name))
+    assert len(raw_items) >= 10
 
     extracted = [(path, extract(str(path), ver, sup), meta) for path, ver, sup, meta in raw_items]
-    valid_docs, report = verifier.verify_corpus(extracted)
+    reference_paths = [ROOT / "corpus" / "raw" / "grading-page.html", ROOT / "corpus" / "raw" / "fee-structure-page.html"]
+    references = [(path, extract(str(path), "2026", False), {}) for path in reference_paths]
+
+    valid_docs, report = verifier.verify_corpus(extracted, {}, references)
 
     assert report.total_evaluated >= 10
-    assert report.total_quarantined >= 4  # exact dupes, near dupe, corrupt, missing metadata, garbled
-    assert report.total_passed >= 3       # valid transport, valid library, prompt injection
+    assert report.total_quarantined >= 6
+    assert report.total_passed >= 4
+    assert report.reference_documents == 2
+    assert report.embed_model == "test-embedder"
+    assert {path.name for path, _ in valid_docs} >= {
+        "batch_b_06_academic_rules_2027.md",
+        "batch_b_07_prompt_injection.md",
+        "batch_b_08_valid_transport.md",
+        "batch_b_09_valid_library_rules.md",
+    }
+    quarantine_sources = {result.source for result in report.documents if result.quarantined}
+    assert "batch_b_03_grading_near_dup.html" in quarantine_sources
+    assert "batch_b_04_corrupted_truncated.pdf" in quarantine_sources
+    assert "batch_b_05_missing_metadata.md" in quarantine_sources
+    assert "batch_b_10_garbled_encoding.txt" in quarantine_sources
+    assert len(list(quarantine.iterdir())) == report.total_quarantined
 
-    # Check that quarantined files exist in quarantine directory
-    quarantined_files = list(quarantine.iterdir())
-    assert len(quarantined_files) == report.total_quarantined
+
+def test_cosine_similarity_is_normalized() -> None:
+    assert cosine_similarity([1.0, 0.0], [0.99, 0.01]) > 0.99
+    assert cosine_similarity([1.0, 0.0], [0.0, 1.0]) == 0.0

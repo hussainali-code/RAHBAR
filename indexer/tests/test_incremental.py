@@ -1,15 +1,18 @@
-"""Tests for Stage 5 Incremental Store and Orphan Chunk Prevention (Assignment 03 Part A2)."""
+"""Tests for incremental store, orphan prevention and superseded metadata."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from indexer.pipeline.models import Chunk
+
 from indexer.pipeline.config import IndexerSettings
+from indexer.pipeline.models import Chunk
 from indexer.pipeline.store import (
+    get_state_file_path,
     load_index_state,
-    save_index_state,
+    mark_superseded,
     purge_deleted_documents,
+    save_index_state,
+    store_incremental,
 )
 
 
@@ -24,10 +27,8 @@ class MockCollection:
         matched_metas = []
         matched_docs = []
         for cid, record in self.items.items():
-            if where:
-                match = all(record["metadata"].get(k) == v for k, v in where.items())
-                if not match:
-                    continue
+            if where and not all(record["metadata"].get(k) == v for k, v in where.items()):
+                continue
             matched_ids.append(cid)
             matched_metas.append(record["metadata"])
             matched_docs.append(record["document"])
@@ -44,6 +45,11 @@ class MockCollection:
                 "embedding": embeddings[i],
                 "metadata": metadatas[i],
             }
+
+    def update(self, ids: list[str], metadatas: list[dict] | None = None) -> None:
+        for cid, meta in zip(ids, metadatas or []):
+            if cid in self.items:
+                self.items[cid]["metadata"] = meta
 
     def count(self) -> int:
         return len(self.items)
@@ -63,43 +69,47 @@ class MockClient:
         return self.collections[name]
 
 
+def _settings(corpus_dir: Path, client: MockClient) -> IndexerSettings:
+    settings = IndexerSettings(
+        embed_model="test-model",
+        chroma_host="localhost",
+        chroma_port=8000,
+        collection="test_col",
+        corpus_dir=str(corpus_dir),
+        chunk_size=400,
+        chunk_overlap=50,
+        ollama_url="http://localhost:11434",
+    )
+    return settings
+
+
 def test_purge_deleted_documents_leaves_no_orphans(tmp_path: Path) -> None:
-    """Verifies that deleted documents are purged from collection leaving 0 orphan chunks."""
     client = MockClient()
     col = client.create_collection("test_col")
-
-    # Add chunks for doc_a and doc_b
     col.add(
         ids=["a1", "a2", "b1"],
         documents=["text a1", "text a2", "text b1"],
-        embeddings=[[0.1]*10, [0.2]*10, [0.3]*10],
+        embeddings=[[0.1] * 10, [0.2] * 10, [0.3] * 10],
         metadatas=[
             {"source": "doc_a.pdf", "superseded": False},
             {"source": "doc_a.pdf", "superseded": False},
             {"source": "doc_b.pdf", "superseded": False},
         ],
     )
-    assert col.count() == 3
-
     state = {
         "doc_a.pdf": {"sha256": "hash_a", "chunk_ids": ["a1", "a2"]},
         "doc_b.pdf": {"sha256": "hash_b", "chunk_ids": ["b1"]},
     }
 
-    # Now doc_a is deleted from active corpus: active_sources only has doc_b
-    active_sources = {"doc_b.pdf"}
-    purged = purge_deleted_documents(client, col, active_sources, state)
+    purged = purge_deleted_documents(client, col, {"doc_b.pdf"}, state)
 
     assert purged == 2
     assert col.count() == 1
-    remaining = col.get()
-    assert remaining["ids"] == ["b1"]
+    assert col.get()["ids"] == ["b1"]
     assert "doc_a.pdf" not in state
-    assert remaining["metadatas"][0]["source"] == "doc_b.pdf"
 
 
 def test_state_manifest_persistence(tmp_path: Path) -> None:
-    corpus_dir = str(tmp_path)
     state = {
         "rules.pdf": {
             "sha256": "abcdef123456",
@@ -107,8 +117,57 @@ def test_state_manifest_persistence(tmp_path: Path) -> None:
             "chunk_count": 2,
         }
     }
-    save_index_state(corpus_dir, state)
-
-    loaded = load_index_state(corpus_dir)
+    save_index_state(str(tmp_path), state)
+    loaded = load_index_state(str(tmp_path))
     assert loaded == state
-    assert loaded["rules.pdf"]["chunk_count"] == 2
+    assert get_state_file_path(str(tmp_path)).name == ".index_state.json"
+
+
+def test_mark_superseded_updates_chunks_and_state(tmp_path: Path, monkeypatch) -> None:
+    client = MockClient()
+    col = client.create_collection("test_col")
+    col.add(
+        ids=["old-1", "old-2"],
+        documents=["old text 1", "old text 2"],
+        embeddings=[[0.1], [0.2]],
+        metadatas=[
+            {"source": "old.pdf", "superseded": False},
+            {"source": "old.pdf", "superseded": False},
+        ],
+    )
+    save_index_state(str(tmp_path), {"old.pdf": {"sha256": "old", "chunk_ids": ["old-1", "old-2"]}})
+    monkeypatch.setattr("indexer.pipeline.store.get_client", lambda settings: client)
+
+    updated = mark_superseded(_settings(tmp_path, client), {"old.pdf"})
+
+    assert updated == 2
+    assert all(meta["superseded"] is True for meta in col.get()["metadatas"])
+    assert load_index_state(str(tmp_path))["old.pdf"]["superseded"] is True
+
+
+def test_store_incremental_records_superseded_state(tmp_path: Path, monkeypatch) -> None:
+    client = MockClient()
+    monkeypatch.setattr("indexer.pipeline.store.get_client", lambda settings: client)
+    chunk = Chunk(
+        id="new-1",
+        text="new rules",
+        source="new.pdf",
+        section="1. Rules",
+        page=1,
+        doc_version="2027-01",
+        superseded=False,
+    )
+
+    store_incremental(
+        new_and_modified_chunks=[chunk],
+        vectors=[[0.1]],
+        settings=_settings(tmp_path, client),
+        sources_to_replace={"new.pdf"},
+        active_sources={"new.pdf"},
+        doc_hashes={"new.pdf": "new"},
+        doc_superseded={"new.pdf": False},
+    )
+
+    entry = load_index_state(str(tmp_path))["new.pdf"]
+    assert entry["superseded"] is False
+    assert entry["sha256"] == "new"

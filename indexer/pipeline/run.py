@@ -1,12 +1,9 @@
 """The indexer Job's entry point with verification and incremental update (Paper Section 4.2).
 
 Usage:
-    python -m pipeline.run --dummy          # stub mode: fake chunks, no model needed
-    python -m pipeline.run                  # verify + incremental update pipeline
-    python -m pipeline.run --corpus-dir X   # specify corpus directory (e.g. corpus/batch_b)
-    python -m pipeline.run --force-full     # force full re-embedding
-
-Exit code 0 means success; anything else fails the Job.
+    python -m pipeline.run --dummy
+    python -m pipeline.run --corpus-dir corpus/batch_b
+    python -m pipeline.run --force-full
 """
 
 from __future__ import annotations
@@ -17,11 +14,14 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .config import IndexerSettings, get_settings
 from .models import Chunk, Document
+from .verify import document_family, version_key
 
 
 def log(msg: str, **fields: object) -> None:
@@ -45,7 +45,6 @@ def _compute_sha256(path: Path) -> str:
 
 
 def _front_matter(path: Path) -> dict[str, str]:
-    """Read `key: value` lines between leading '---' markers."""
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     if not lines or lines[0].strip() != "---":
         return {}
@@ -59,15 +58,13 @@ def _front_matter(path: Path) -> dict[str, str]:
 
 
 def discover(corpus_dir: str) -> list[tuple[Path, str, bool, dict[str, Any]]]:
-    """List (path, doc_version, superseded, metadata) for every document to index."""
     root = Path(corpus_dir)
-    index = root / "_index.json"
     index_meta_map: dict[str, dict[str, Any]] = {}
+    index = root / "_index.json"
     if index.exists():
         try:
-            entries = json.loads(index.read_text(encoding="utf-8"))
-            for e in entries:
-                index_meta_map[e.get("file", "")] = e
+            for entry in json.loads(index.read_text(encoding="utf-8")):
+                index_meta_map[entry.get("file", "")] = entry
         except Exception:
             pass
 
@@ -78,28 +75,91 @@ def discover(corpus_dir: str) -> list[tuple[Path, str, bool, dict[str, Any]]]:
         if path.name.lower().startswith("readme") or path.name.startswith("."):
             continue
 
-        e = index_meta_map.get(path.name, {})
+        entry = index_meta_map.get(path.name, {})
         meta = _front_matter(path) if path.suffix.lower() == ".md" else {}
-        # Merge index metadata with front matter
-        merged_meta = {**e, **meta, "file": path.name, "source": path.name}
-
-        doc_version = str(merged_meta.get("doc_version", meta.get("doc_version", "unknown")))
-        superseded = bool(
-            merged_meta.get("superseded", meta.get("superseded", "false").lower() == "true")
-        )
+        merged_meta = {**entry, **meta, "file": path.name, "source": path.name}
+        doc_version = str(merged_meta.get("doc_version", "unknown"))
+        raw_superseded = merged_meta.get("superseded", "false")
+        if isinstance(raw_superseded, bool):
+            superseded = raw_superseded
+        else:
+            superseded = str(raw_superseded).strip().lower() == "true"
         found.append((path, doc_version, superseded, merged_meta))
     return found
 
 
-def run_pipeline(settings: IndexerSettings, force_full: bool = False, report_path: Path | None = None) -> int:
+def _build_corpus_versions(
+    groups: list[tuple[Path, str, bool, dict[str, Any]]],
+) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    for path, doc_version, _, meta in groups:
+        if not doc_version or doc_version == "unknown":
+            continue
+        family = document_family(path.name, meta)
+        current = versions.get(family)
+        if current is None or version_key(doc_version) > version_key(current):
+            versions[family] = doc_version
+    return versions
+
+
+def _resolve_reference_corpus(
+    corpus_dir: str,
+    explicit: str,
+    disabled: bool,
+) -> Path | None:
+    if disabled:
+        return None
+    if explicit:
+        return Path(explicit)
+    default = Path("corpus/raw")
+    if not default.exists():
+        return None
+    try:
+        if Path(corpus_dir).resolve() == default.resolve():
+            return None
+    except OSError:
+        if Path(corpus_dir) == default:
+            return None
+    return default
+
+
+def _write_verification_reports(
+    report: Any,
+    settings: IndexerSettings,
+    report_path: Path | None,
+) -> Path:
+    corpus_dest = report_path or Path(settings.corpus_dir) / "verification_report.json"
+    corpus_dest.parent.mkdir(parents=True, exist_ok=True)
+    corpus_dest.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    project_root = Path(__file__).resolve().parents[2]
+    results_dir = project_root / "eval" / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    eval_dest = results_dir / f"verification_report_{timestamp}.json"
+    eval_dest.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+    log("saved verification report", path=str(corpus_dest), results_copy=str(eval_dest))
+    return eval_dest
+
+
+def run_pipeline(
+    settings: IndexerSettings,
+    force_full: bool = False,
+    report_path: Path | None = None,
+    reference_corpus: Path | None = None,
+) -> int:
     from .chunk import chunk
     from .clean import clean
     from .embed import embed
     from .extract import extract
     from .store import (
+        archive_superseded_document,
+        get_client,
         get_or_create_collection,
         load_index_state,
+        mark_superseded,
         purge_deleted_documents,
+        save_index_state,
         store_incremental,
     )
     from .verify import DocumentVerifier
@@ -107,52 +167,94 @@ def run_pipeline(settings: IndexerSettings, force_full: bool = False, report_pat
     documents = discover(settings.corpus_dir)
     if not documents:
         raise SystemExit(f"no documents found in {settings.corpus_dir}")
+    documents.sort(
+        key=lambda item: (0 if str(item[3].get("defect", "")) == "none" else 1, item[0].name)
+    )
 
-    log("stage 1: extracting documents", total=len(documents))
+    reference_path = reference_corpus
+    if reference_path is not None:
+        reference_path = Path(reference_path)
+    reference_groups = discover(str(reference_path)) if reference_path and reference_path.exists() else []
+    target_paths = {path.resolve() for path, _, _, _ in documents}
+    reference_groups = [item for item in reference_groups if item[0].resolve() not in target_paths]
+
+    log(
+        "stage 1: extracting documents",
+        total=len(documents),
+        reference_documents=len(reference_groups),
+    )
     extracted_docs: list[tuple[Path, Document, dict[str, Any]]] = []
     for path, doc_version, superseded, meta in documents:
-        doc = extract(str(path), doc_version, superseded)
-        extracted_docs.append((path, doc, meta))
+        extracted_docs.append((path, extract(str(path), doc_version, superseded), meta))
 
-    # Stage 1.5: Verification stage (Part A1)
-    quarantine_dir = Path(settings.corpus_dir) / "quarantine"
-    archive_dir = Path(settings.corpus_dir) / "archive"
-    verifier = DocumentVerifier(quarantine_dir=quarantine_dir, archive_dir=archive_dir)
+    reference_docs: list[tuple[Path, Document, dict[str, Any]]] = []
+    for path, doc_version, superseded, meta in reference_groups:
+        reference_docs.append((path, extract(str(path), doc_version, superseded), meta))
 
-    # Build known family versions
-    corpus_versions = {
-        meta.get("family", path.stem): doc_version
-        for path, doc_version, _, meta in documents
-        if doc_version and doc_version != "unknown"
-    }
-
-    valid_docs, verification_report = verifier.verify_corpus(extracted_docs, corpus_versions)
+    corpus_versions = _build_corpus_versions(documents + reference_groups)
+    verifier = DocumentVerifier(
+        quarantine_dir=Path(settings.corpus_dir) / "quarantine",
+        archive_dir=Path(settings.corpus_dir) / "archive",
+        near_duplicate_threshold=settings.near_duplicate_threshold,
+        embed_fn=lambda texts: embed(texts, settings),
+        embed_model=settings.embed_model,
+    )
+    valid_docs, verification_report = verifier.verify_corpus(extracted_docs, corpus_versions, reference_docs)
     log(
         "stage 1.5: verification complete",
         total=verification_report.total_evaluated,
         passed=verification_report.total_passed,
         quarantined=verification_report.total_quarantined,
+        references=verification_report.reference_documents,
     )
+    _write_verification_reports(verification_report, settings, report_path)
 
-    # Save verification report
-    rep_dest = report_path or Path(settings.corpus_dir) / "verification_report.json"
-    rep_dest.parent.mkdir(parents=True, exist_ok=True)
-    rep_dest.write_text(json.dumps(verification_report.to_dict(), indent=2), encoding="utf-8")
-    log("saved verification report", path=str(rep_dest))
-
-    # Stage 2: Incremental analysis (Part A2)
     state = load_index_state(settings.corpus_dir) if not force_full else {}
     active_sources = {path.name for path, _ in valid_docs}
     doc_hashes = {path.name: _compute_sha256(path) for path, _ in valid_docs}
+    doc_superseded = {path.name: doc.superseded for path, doc in valid_docs}
+    meta_by_source = {path.name: meta for path, _, _, meta in documents}
+    archive_dir = Path(settings.corpus_dir) / "archive"
+    sources_to_mark = set()
+
+    for path, doc in valid_docs:
+        family = document_family(path.name, meta_by_source.get(path.name, {}))
+        latest = corpus_versions.get(family)
+        if latest and version_key(latest) > version_key(doc.doc_version):
+            if not doc.superseded:
+                archive_superseded_document(path, archive_dir)
+                log("archived superseded document", source=path.name, latest=latest)
+            doc.superseded = True
+            doc_superseded[path.name] = True
+            sources_to_mark.add(path.name)
+
+    for path, version, superseded, meta in reference_groups:
+        family = document_family(path.name, meta)
+        latest = corpus_versions.get(family)
+        if latest and version_key(latest) > version_key(version) and not superseded:
+            archive_superseded_document(path, archive_dir)
+            sources_to_mark.add(path.name)
+            log("archived superseded reference", source=path.name, latest=latest)
+
+    updated_metadata_chunks = mark_superseded(settings, sources_to_mark)
+    if sources_to_mark:
+        log("marked superseded metadata", sources=sorted(sources_to_mark), chunks=updated_metadata_chunks)
+    if not force_full:
+        state = load_index_state(settings.corpus_dir)
 
     sources_to_index: list[tuple[Path, Document]] = []
     sources_unchanged: list[str] = []
-
     for path, doc in valid_docs:
         src = path.name
-        curr_hash = doc_hashes[src]
         prev_entry = state.get(src, {})
-        if not force_full and prev_entry and prev_entry.get("sha256") == curr_hash:
+        previous_hash = prev_entry.get("sha256")
+        previous_superseded = bool(prev_entry.get("superseded", False))
+        if (
+            not force_full
+            and prev_entry
+            and previous_hash == doc_hashes[src]
+            and previous_superseded == doc.superseded
+        ):
             sources_unchanged.append(src)
         else:
             sources_to_index.append((path, doc))
@@ -164,30 +266,21 @@ def run_pipeline(settings: IndexerSettings, force_full: bool = False, report_pat
         needs_indexing=len(sources_to_index),
     )
 
-    # If all documents are unchanged, 0 chunks are embedded!
     if not sources_to_index:
         log("re-running ingestion on unchanged corpus: 0 chunks embedded")
-        # Ensure deleted documents are purged from collection
-        import chromadb
-        from chromadb.config import Settings as ChromaSettings
         try:
-            client = chromadb.HttpClient(
-                host=settings.chroma_host,
-                port=settings.chroma_port,
-                settings=ChromaSettings(anonymized_telemetry=False),
-            )
-            col = get_or_create_collection(client, settings)
-            purged = purge_deleted_documents(client, col, active_sources, state)
+            client = get_client(settings)
+            collection = get_or_create_collection(client, settings)
+            purged = purge_deleted_documents(client, collection, active_sources, state)
             if purged > 0:
                 log("purged deleted document chunks", count=purged)
-        except Exception:
-            pass
+        except Exception as exc:
+            log("deleted-document purge skipped", error=str(exc))
+        save_index_state(settings.corpus_dir, state)
         return 0
 
-    # Process only documents that changed or are new
     chunks_to_embed: list[Chunk] = []
     sources_to_replace = {path.name for path, _ in sources_to_index}
-
     for path, doc in sources_to_index:
         cleaned_doc = clean(doc)
         pieces = chunk(cleaned_doc, settings.chunk_size, settings.chunk_overlap)
@@ -209,6 +302,7 @@ def run_pipeline(settings: IndexerSettings, force_full: bool = False, report_pat
         sources_to_replace=sources_to_replace,
         active_sources=active_sources,
         doc_hashes=doc_hashes,
+        doc_superseded=doc_superseded,
     )
     log(
         "indexer finished incremental store",
@@ -225,20 +319,26 @@ def main() -> int:
     parser.add_argument("--dummy", action="store_true", help="write three fake chunks")
     parser.add_argument("--force-full", action="store_true", help="force re-indexing all documents")
     parser.add_argument("--corpus-dir", type=str, default="", help="override corpus directory")
-    parser.add_argument("--report-path", type=str, default="", help="custom report output path")
+    parser.add_argument("--report-path", type=str, default="", help="custom verification report path")
+    parser.add_argument("--reference-corpus", type=str, default="", help="corpus used only for cross-batch checks")
+    parser.add_argument("--no-reference-corpus", action="store_true", help="disable cross-batch reference corpus")
     args = parser.parse_args()
 
     settings = get_settings()
     if args.corpus_dir:
-        # Override corpus_dir on settings
-        from dataclasses import replace
         settings = replace(settings, corpus_dir=args.corpus_dir)
 
+    reference_path = _resolve_reference_corpus(
+        settings.corpus_dir,
+        args.reference_corpus,
+        args.no_reference_corpus,
+    )
     log(
         "indexer starting",
         dummy=args.dummy,
         force_full=args.force_full,
         corpus_dir=settings.corpus_dir,
+        reference_corpus=str(reference_path) if reference_path else "-",
         embed_model=settings.embed_model,
         collection=settings.collection,
         chroma=f"{settings.chroma_host}:{settings.chroma_port}",
@@ -252,8 +352,12 @@ def main() -> int:
 
             count = write_dummy_index(settings, get_client(settings))
         else:
-            rep_path = Path(args.report_path) if args.report_path else None
-            count = run_pipeline(settings, force_full=args.force_full, report_path=rep_path)
+            count = run_pipeline(
+                settings,
+                force_full=args.force_full,
+                report_path=Path(args.report_path) if args.report_path else None,
+                reference_corpus=reference_path,
+            )
     except NotImplementedError as exc:
         log("indexer stage not implemented yet", error=str(exc))
         return 2
