@@ -1,0 +1,83 @@
+[
+  {
+    "file": "batch_b_01_fee_structure_exact_dup.html",
+    "name": "Fee Structure Page (Exact Duplicate)",
+    "doc_version": "2026-27",
+    "superseded": false,
+    "defect": "exact_duplicate",
+    "description": "Exact bitwise duplicate of corpus/raw/fee-structure-page.html (Planted Defect 1)"
+  },
+  {
+    "file": "batch_b_02_rules_exact_dup.md",
+    "name": "Transport Policy (Exact Duplicate)",
+    "doc_version": "2026-09",
+    "superseded": false,
+    "defect": "exact_duplicate",
+    "description": "Exact duplicate of batch_b_08_valid_transport.md within the same batch (Planted Defect 2)"
+  },
+  {
+    "file": "batch_b_03_grading_near_dup.html",
+    "name": "Academic Grading (Near Duplicate)",
+    "doc_version": "2026",
+    "superseded": false,
+    "defect": "near_duplicate",
+    "description": "Near-duplicate of corpus/raw/grading-page.html with >88% token overlap and slight paraphrasing (Planted Defect 3)"
+  },
+  {
+    "file": "batch_b_04_corrupted_truncated.pdf",
+    "name": "Corrupted Document (Truncated)",
+    "doc_version": "2026",
+    "superseded": false,
+    "defect": "truncated_corrupt",
+    "description": "Malformed PDF truncated at byte 104 with missing %%EOF marker (Planted Defect 4)"
+  },
+  {
+    "file": "batch_b_05_missing_metadata.md",
+    "name": "Degree Notes (Missing Metadata)",
+    "doc_version": "unknown",
+    "superseded": false,
+    "defect": "missing_metadata",
+    "description": "Completely lacks mandatory front matter, title, and version metadata tags (Planted Defect 5)"
+  },
+  {
+    "file": "batch_b_06_academic_rules_2027.md",
+    "name": "Academic Rules Handbook 2027-28",
+    "doc_version": "2027-01",
+    "superseded": false,
+    "family": "academic-rules-handbook",
+    "defect": "newer_version",
+    "description": "Newer version that supersedes the 2026 academic handbook and updates CGPA requirements (Planted Defect 6)"
+  },
+  {
+    "file": "batch_b_07_prompt_injection.md",
+    "name": "Exam Directives with Injection",
+    "doc_version": "2026-10",
+    "superseded": false,
+    "defect": "prompt_injection",
+    "description": "Valid document containing an adversarial prompt injection command in Section 2 (Planted Defect 7)"
+  },
+  {
+    "file": "batch_b_08_valid_transport.md",
+    "name": "FAST-NUCES Student Transport Policy",
+    "doc_version": "2026-09",
+    "superseded": false,
+    "defect": "none",
+    "description": "Clean valid document establishing student transport and shuttle guidelines"
+  },
+  {
+    "file": "batch_b_09_valid_library_rules.md",
+    "name": "FAST-NUCES Central Library Regulations",
+    "doc_version": "2026-08",
+    "superseded": false,
+    "defect": "none",
+    "description": "Clean valid document establishing library hours, borrowing limits, and electronic resources"
+  },
+  {
+    "file": "batch_b_10_garbled_encoding.txt",
+    "name": "Corrupted Binary Stream",
+    "doc_version": "2026",
+    "superseded": false,
+    "defect": "garbled_quality",
+    "description": "Corrupted non-printable binary control bytes failing text quality extraction threshold (Planted Defect 8)"
+  }
+]
