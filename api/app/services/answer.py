@@ -16,8 +16,10 @@ from ..observability import (
     RETRIEVAL_LATENCY,
 )
 from ..providers.llm.base import LLMProvider
+from ..providers.llm.ollama import build_user_prompt
 from ..retrieval.base import Retriever
-from ..schemas import Answer, AskResponse, RetrievedRef
+from ..schemas import Answer, AskResponse, Passage, RetrievedRef
+from ..tracing import emit_trace, guardrail_actions, trace_enabled
 
 log = logging.getLogger("rahbar.answer")
 
@@ -29,6 +31,10 @@ def answer_question(
     cache: object = None,
 ) -> AskResponse:
     rid = request_id_var.get()
+    request_started = time.perf_counter()
+    cache_lookup_ms = 0.0
+    retrieval_ms = 0.0
+    generation_ms = 0.0
     cache_enabled = (
         cache is not None
         and retriever.name != "stub"
@@ -40,16 +46,43 @@ def answer_question(
     cache_namespace = cache_namespace_fn() if callable(cache_namespace_fn) else "stub"
     if cache is not None and cache_enabled:
         CACHE_LOOKUPS.inc()
+        cache_started = time.perf_counter()
         cached = cache.lookup(question, cache_namespace)  # type: ignore[attr-defined]
+        cache_lookup_ms = (time.perf_counter() - cache_started) * 1000
         if cached is not None:
             CACHE_HITS.inc()
             log.info("serving from cache", extra={"request_id": rid})
+            if trace_enabled():
+                cached_passages = [Passage(**r) for r in cached.get("retrieved", [])]
+                emit_trace(
+                    question=question,
+                    settings=settings,
+                    provider_name=provider.name,
+                    retrieved=cached_passages,
+                    answer={
+                        "answer": cached.get("answer", ""),
+                        "citations": cached.get("citations", []),
+                        "answered_from_context": cached.get("answered_from_context", False),
+                        "confidence": cached.get("confidence", "low"),
+                    },
+                    prompt=build_user_prompt(question, cached_passages),
+                    guardrails=guardrail_actions(question, cached_passages),
+                    latency_ms={
+                        "total": (time.perf_counter() - request_started) * 1000,
+                        "cache_lookup": cache_lookup_ms,
+                        "retrieval": 0.0,
+                        "generation": 0.0,
+                    },
+                    cache_hit=True,
+                    trace_id=rid,
+                )
             return AskResponse(**cached)
 
     # ── 2. Retrieve ──────────────────────────────────────────────────────────
     retrieval_started = time.perf_counter()
     passages = retriever.retrieve(question, k=settings.top_k)
-    RETRIEVAL_LATENCY.observe(time.perf_counter() - retrieval_started)
+    retrieval_ms = (time.perf_counter() - retrieval_started) * 1000
+    RETRIEVAL_LATENCY.observe(retrieval_ms / 1000)
 
     # ── 3. Relevance floor ────────────────────────────────────────────────────
     passages = [p for p in passages if p.score >= settings.relevance_floor]
@@ -87,7 +120,8 @@ def answer_question(
                 confidence="low",
             )
         finally:
-            GENERATION_LATENCY.observe(time.perf_counter() - generation_started)
+            generation_ms = (time.perf_counter() - generation_started) * 1000
+            GENERATION_LATENCY.observe(generation_ms / 1000)
 
     # ── 6. Citation validity check ────────────────────────────────────────────
     # Every citation must refer to a passage that was actually retrieved.
@@ -131,6 +165,8 @@ def answer_question(
                 page=p.page,
                 score=p.score,
                 text=p.text,
+                doc_version=p.doc_version,
+                superseded=p.superseded,
             )
             for p in passages
         ],
@@ -140,5 +176,29 @@ def answer_question(
     # ── 7. Store in cache (never cache abstentions) ───────────────────────────
     if cache is not None and cache_enabled and answer.answered_from_context:
         cache.store(question, result.model_dump(), cache_namespace)  # type: ignore[attr-defined]
+
+    if trace_enabled():
+        emit_trace(
+            question=question,
+            settings=settings,
+            provider_name=provider.name,
+            retrieved=passages,
+            answer={
+                "answer": result.answer,
+                "citations": [c.model_dump() for c in result.citations],
+                "answered_from_context": result.answered_from_context,
+                "confidence": result.confidence,
+            },
+            prompt=build_user_prompt(question, passages),
+            guardrails=guardrail_actions(question, passages),
+            latency_ms={
+                "total": (time.perf_counter() - request_started) * 1000,
+                "cache_lookup": cache_lookup_ms,
+                "retrieval": retrieval_ms,
+                "generation": generation_ms,
+            },
+            cache_hit=False,
+            trace_id=rid,
+        )
 
     return result
