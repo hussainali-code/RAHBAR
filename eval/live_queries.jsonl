@@ -1,0 +1,40 @@
+{"id": "lq01", "query": "my cgpa dropped to 1.9 this semester, will i get an academic warning?", "domain": "in_domain", "topic": "academic_standing"}
+{"id": "lq02", "query": "What GPA do I need to stay off academic warning?", "domain": "in_domain", "topic": "academic_standing"}
+{"id": "lq03", "query": "How many semesters in a row on probation before a student is suspended?", "domain": "in_domain", "topic": "academic_standing"}
+{"id": "lq04", "query": "When does a BS student get put on academic probation at FAST?", "domain": "in_domain", "topic": "academic_standing"}
+{"id": "lq05", "query": "Can I take 21 credit hours in the fall semester?", "domain": "in_domain", "topic": "course_load"}
+{"id": "lq06", "query": "what is the max course load allowed per semester for undergrads", "domain": "in_domain", "topic": "course_load"}
+{"id": "lq07", "query": "How many credit hours can a student on probation register for?", "domain": "in_domain", "topic": "course_load"}
+{"id": "lq08", "query": "What marks do I need to get an A grade?", "domain": "in_domain", "topic": "grading"}
+{"id": "lq09", "query": "How are letter grades mapped to marks in the FAST grading system?", "domain": "in_domain", "topic": "grading"}
+{"id": "lq10", "query": "I have 76% attendance in one course, am I allowed to sit the final exam?", "domain": "in_domain", "topic": "attendance"}
+{"id": "lq11", "query": "What is the attendance requirement for appearing in final exams?", "domain": "in_domain", "topic": "attendance"}
+{"id": "lq12", "query": "How do I apply for rechecking of my final exam paper?", "domain": "in_domain", "topic": "grade_review"}
+{"id": "lq13", "query": "Is there a deadline to challenge a grade after results are announced?", "domain": "in_domain", "topic": "grade_review"}
+{"id": "lq14", "query": "What happens if I fail a core course two times?", "domain": "in_domain", "topic": "course_repetition"}
+{"id": "lq15", "query": "If I get an F in an elective, do I have to repeat the same elective?", "domain": "in_domain", "topic": "course_repetition"}
+{"id": "lq16", "query": "Can I drop a course after the midterm exams?", "domain": "in_domain", "topic": "withdrawal"}
+{"id": "lq17", "query": "What is the last date to withdraw from a course and does a W affect my GPA?", "domain": "in_domain", "topic": "withdrawal"}
+{"id": "lq18", "query": "What does the university do if a student is caught with a phone in the exam hall?", "domain": "in_domain", "topic": "discipline"}
+{"id": "lq19", "query": "Which offences can get a student suspended immediately?", "domain": "in_domain", "topic": "discipline"}
+{"id": "lq20", "query": "How much is the per credit hour fee for BS computer science?", "domain": "in_domain", "topic": "fees"}
+{"id": "lq21", "query": "What is the application processing fee for undergraduate admission?", "domain": "in_domain", "topic": "fees"}
+{"id": "lq22", "query": "What GPA is needed to get on the Dean's list?", "domain": "in_domain", "topic": "honors"}
+{"id": "lq23", "query": "How long do I have to finish my BS degree if I take breaks?", "domain": "in_domain", "topic": "degree_duration"}
+{"id": "lq24", "query": "What does an I grade mean and how long do I have to clear it?", "domain": "in_domain", "topic": "incomplete_grade"}
+{"id": "lq25", "query": "What is the minimum CGPA required to graduate with a bachelor's degree?", "domain": "in_domain", "topic": "graduation"}
+{"id": "lq26", "query": "Did the 2027 rules change the CGPA needed for graduation?", "domain": "in_domain", "topic": "rule_changes"}
+{"id": "lq27", "query": "How is equity shared when a faculty member starts a spin-off company from university research?", "domain": "in_domain", "topic": "startup_policy"}
+{"id": "lq28", "query": "Who owns the intellectual property of a startup created by FAST faculty?", "domain": "in_domain", "topic": "startup_policy"}
+{"id": "lq29", "query": "Is there a hostel for boys at the Islamabad campus and what is the monthly rent?", "domain": "out_of_domain", "topic": "hostel"}
+{"id": "lq30", "query": "Which FAST campuses have on-campus hostel accommodation?", "domain": "out_of_domain", "topic": "hostel"}
+{"id": "lq31", "query": "What are the hostel curfew timings for female students?", "domain": "out_of_domain", "topic": "hostel"}
+{"id": "lq32", "query": "What time does the university bus leave campus in the evening?", "domain": "out_of_domain", "topic": "transport"}
+{"id": "lq33", "query": "How do I register for the point (shuttle) service and get a bus pass?", "domain": "out_of_domain", "topic": "transport"}
+{"id": "lq34", "query": "Is there a university shuttle route from Rawalpindi Saddar?", "domain": "out_of_domain", "topic": "transport"}
+{"id": "lq35", "query": "When will the final exam date sheet be released?", "domain": "out_of_domain", "topic": "exam_schedule"}
+{"id": "lq36", "query": "What should I bring with me to the final exam hall?", "domain": "out_of_domain", "topic": "exam_schedule"}
+{"id": "lq37", "query": "When do the midterm exams start this fall semester?", "domain": "out_of_domain", "topic": "exam_schedule"}
+{"id": "lq38", "query": "What are the library timings on Saturday?", "domain": "out_of_domain", "topic": "library"}
+{"id": "lq39", "query": "How many books can I borrow from the library and for how many days?", "domain": "out_of_domain", "topic": "library"}
+{"id": "lq40", "query": "Can I access IEEE Xplore from home through the university VPN?", "domain": "out_of_domain", "topic": "library"}
