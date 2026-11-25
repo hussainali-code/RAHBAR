@@ -36,11 +36,14 @@ def document_family(source: str, meta: dict[str, Any] | None = None) -> str:
     if explicit:
         return str(explicit).strip().lower()
     stem = Path(source).stem.lower()
-    stem = re.sub(
-        rf"[-_](?:v?\d+|20\d{{2}}|\d{{4}}-\d{{2}}|{_MONTHS})(?:[-_].*)?$",
-        "",
-        stem,
-    )
+    # Strip version-like tokens only from the END of the name ("-jun-2026", "-2019-20").
+    # Stripping from the first number onwards turned "batch_b_08_valid_transport" into
+    # "batch_b", so every Batch B file looked like a version of every other one.
+    while True:
+        shorter = re.sub(rf"[-_](?:v?\d+|{_MONTHS})$", "", stem)
+        if shorter == stem or not shorter:
+            break
+        stem = shorter
     return stem or Path(source).stem.lower()
 
 
@@ -227,6 +230,14 @@ class DocumentVerifier:
         if not embedding:
             return CheckResult(status="fail", reason="Near-duplicate check unavailable: no embedding was supplied")
 
+        if not " ".join(p.text for p in doc.pages).strip():
+            # Empty texts embed identically; a "near-duplicate" verdict would be meaningless.
+            seen_hashes[sha] = doc.source
+            return CheckResult(
+                status="warn",
+                reason="Near-duplicate check skipped: no extractable text (see quality check)",
+            )
+
         for existing_source, other in seen_embeddings.items():
             similarity = cosine_similarity(embedding, other)
             if similarity >= self.near_duplicate_threshold:
@@ -301,10 +312,13 @@ class DocumentVerifier:
 
         seen_hashes: dict[str, str] = {}
         seen_embeddings: dict[str, list[float]] = {}
-        for (ref_path, _, _), vector in zip(references, vectors[: len(references)]):
+        for (ref_path, ref_doc, _), vector in zip(references, vectors[: len(references)]):
             if ref_path.exists():
                 seen_hashes[compute_sha256(ref_path)] = ref_path.name
-            seen_embeddings[ref_path.name] = vector
+            # A reference with no extractable text (e.g. a scanned PDF) has a meaningless
+            # embedding; comparing against it produced false "near-duplicate" verdicts.
+            if " ".join(p.text for p in ref_doc.pages).strip():
+                seen_embeddings[ref_path.name] = vector
 
         target_vectors = vectors[len(references) :]
         results: list[DocumentVerification] = []

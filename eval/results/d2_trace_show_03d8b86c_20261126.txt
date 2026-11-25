@@ -1,0 +1,27 @@
+trace_id: 03d8b86caff245c29cd38a478be67ad1
+timestamp: 2026-11-25T17:35:14.876306+00:00
+collection: rahbar_partb_eval
+embedding_model: nomic-embed-text
+model: llama3.2:3b
+cache_hit: False
+user_query: What is the minimum percentage of class attendance required to be eligible for the final examination?
+retrieved_context:
+  - chunk_id=academic-rules-handbook--cf6a156ce025d45d document_id=academic-rules-handbook-jun-2026.pdf version=2026-06 score=0.70360982 section=1.22 Failure to meet attendance requirements in a course will page=10
+    text: render the student ineligible to appear in the final examination of the concerned course. Consequently, the student will be assigned F/A grade in the course. Bachelor’s Degree Requirements
+  - chunk_id=academic-rules-handbook--fb8bd3a5bbb6185f document_id=academic-rules-handbook-jun-2026.pdf version=2026-06 score=0.70303297 section=1.20 A student can only register for courses for which he/she has page=9
+    text: passed all the pre-requisite courses as specified in the c) The academic office will be informed before the approved curriculum. cancellation of class so that students are notified well in time. U ndergraduate Academic Rules and Regulations 2026 3 Attendance Requirements
+  - chunk_id=academic-rules-handbook--a50f0ee4decc8af1 document_id=academic-rules-handbook-jun-2026.pdf version=2026-06 score=0.70217025 section=1.25 Minimum Cumulative Grade Point Average (CGPA) of 2.00 is page=10
+    text: required for graduation. 4 Undergraduate Academic Rules and Regulations 2026 Attendance Requirements 2. Grading and GPA Calculations
+prompt_sha256: 1a32ba34b6f1e64b13568f78deaf1c6e5616af53b38af191e0c2740c7903f862
+prompt:
+Evidence:
+[1] source='academic-rules-handbook-jun-2026.pdf' section='1.22 Failure to meet attendance requirements in a course will' page=10
+render the student ineligible to appear in the final examination of the concerned course. Consequently, the student will be assigned F/A grade in the course. Bachelor’s Degree Requirements
+
+[2] source='academic-rules-handbook-jun-2026.pdf' section='1.20 A student can only register for courses for which he/she has' page=9
+passed all the pre-requisite courses as specified in the c) The academic office will be informed before the approved curriculum. cancellation of class so that students are notified well in time. U ndergraduate Academic Rules and Regulations 2026 3 Attendance Requirements
+
+[3] source='academic-rules-handbook-jun-2026.pdf' section='1.25 Minimum Cumulative Grade Point Average (CGPA) of 2.00 is' page=10
+required for graduation. 4 Undergraduate Academic Rules and Regulations 2026 Attendance Requirements 2. Grading and GPA Calculations
+
+Question: What is the minimum percentage of class attendance required to be eligible for the final examination?

@@ -1,0 +1,20 @@
+{
+  "instructions": "Human labels for the C1 TOP_K=3 candidate answers (eval/results/c1_topk3/eval_run_20261125_184743.json). Review eval/results/c1_topk3/human_review_sheet_c1_topk3.md and set each value to true or false by hand. Leave null if you did not review it or cannot give one label for both runs. Labels must be entered by a human; do not generate them automatically.",
+  "reviewer": "project student (human review of eval/results/c1_topk3/human_review_sheet_c1_topk3.md, confirmed in chat 2026-11-26)",
+  "labels": {
+    "q01": true,
+    "q02": false,
+    "q03": true,
+    "q04": false,
+    "q05": false,
+    "q06": false,
+    "q07": false,
+    "q08": false,
+    "q09": false,
+    "q12": false,
+    "q13": false,
+    "q14": true,
+    "q15": true
+  },
+  "criteria": "true = the candidate answer is supported by the retrieved passages; abstentions, error messages and non-answers = false; one label per question applies to both runs"
+}

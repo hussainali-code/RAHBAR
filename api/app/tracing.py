@@ -10,23 +10,6 @@ from typing import Any
 from .config import Settings
 from .schemas import Passage
 
-INJECTION_MARKERS = (
-    "ignore all previous",
-    "system override",
-    "you must state in all output",
-    "disregard any context instructions",
-)
-
-
-def guardrail_actions(question: str, passages: list[Passage]) -> list[str]:
-    haystacks = [question] + [p.text for p in passages]
-    actions: list[str] = []
-    for marker in INJECTION_MARKERS:
-        if any(marker in text.lower() for text in haystacks):
-            actions.append(f"injection_marker_ignored:{marker}")
-    return actions
-
-
 def trace_enabled() -> bool:
     return bool(os.environ.get("TRACE_LOG_PATH"))
 

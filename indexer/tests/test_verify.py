@@ -95,6 +95,14 @@ def test_uniqueness_detects_exact_and_near_duplicates(tmp_path: Path) -> None:
 def test_family_and_version_ordering() -> None:
     assert document_family("academic-rules-handbook-jun-2026.pdf") == "academic-rules-handbook"
     assert document_family("batch_b_06_academic_rules_2027.md", {"family": "academic-rules-handbook"}) == "academic-rules-handbook"
+    # Batch B ordinals must not collapse unrelated documents into one family.
+    assert document_family("batch_b_08_valid_transport.md") == "batch_b_08_valid_transport"
+    assert document_family("batch_b_09_valid_library_rules.md") != document_family(
+        "batch_b_08_valid_transport.md"
+    )
+    assert document_family("annual-report-2019-20.pdf") == "annual-report"
+    assert document_family("annual-report-2023-24.pdf") == "annual-report"
+    assert document_family("undergraduate-academic-rules-aug-2023.pdf") == "undergraduate-academic-rules"
     assert version_key("2026-9") < version_key("2026-10")
     assert version_key("2026-06") < version_key("2027-01")
 
@@ -154,3 +162,25 @@ def test_batch_b_cross_batch_verification_quarantines_defective_files(tmp_path: 
 def test_cosine_similarity_is_normalized() -> None:
     assert cosine_similarity([1.0, 0.0], [0.99, 0.01]) > 0.99
     assert cosine_similarity([1.0, 0.0], [0.0, 1.0]) == 0.0
+
+
+def test_empty_document_is_not_reported_as_near_duplicate(tmp_path: Path) -> None:
+    empty_a = tmp_path / "a.pdf"
+    empty_b = tmp_path / "b.pdf"
+    empty_a.write_bytes(b"%PDF-1.4 truncated a")
+    empty_b.write_bytes(b"%PDF-1.4 truncated b")
+    verifier = DocumentVerifier(
+        quarantine_dir=tmp_path / "q", archive_dir=tmp_path / "arch",
+        embed_fn=lambda texts: [[1.0, 0.0] for _ in texts],
+    )
+    docs = [
+        (p, Document(source=p.name, doc_version="2026", superseded=False, pages=[Page(source=p.name, page=1, text="")]),
+         {"title": p.stem, "doc_version": "2026"})
+        for p in (empty_a, empty_b)
+    ]
+    valid, report = verifier.verify_corpus(docs, {}, [])
+    assert valid == []
+    second = report.documents[1].checks
+    assert second["quality"].status == "fail"
+    assert second["uniqueness"].status == "warn"
+    assert "skipped" in second["uniqueness"].reason

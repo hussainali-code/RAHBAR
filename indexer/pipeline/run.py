@@ -142,11 +142,28 @@ def _write_verification_reports(
     return eval_dest
 
 
+def _print_verification_table(report: dict[str, Any]) -> None:
+    """Human-readable A1 summary: pass/fail per check with the reason, per document."""
+    print(
+        f"\nVERIFICATION REPORT  evaluated={report['total_evaluated']} "
+        f"passed={report['total_passed']} quarantined={report['total_quarantined']} "
+        f"reference_docs={report['reference_documents']} "
+        f"near_dup_threshold={report['near_duplicate_threshold']}"
+    )
+    for doc in report["documents"]:
+        verdict = "QUARANTINED" if doc["quarantined"] else "ACCEPTED"
+        print(f"\n[{verdict}] {doc['source']}")
+        for name, check in doc["checks"].items():
+            print(f"    {name:<12} {check['status'].upper():<4}  {check['reason']}")
+    sys.stdout.flush()
+
+
 def run_pipeline(
     settings: IndexerSettings,
     force_full: bool = False,
     report_path: Path | None = None,
     reference_corpus: Path | None = None,
+    verify_only: bool = False,
 ) -> int:
     from .chunk import chunk
     from .clean import clean
@@ -208,6 +225,11 @@ def run_pipeline(
         references=verification_report.reference_documents,
     )
     _write_verification_reports(verification_report, settings, report_path)
+    if verify_only:
+        # A1 only: no index state, archive or vector-store changes.
+        _print_verification_table(verification_report.to_dict())
+        log("verify-only: stopped before index state and vector store", chunks_embedded=0)
+        return 0
 
     state = load_index_state(settings.corpus_dir) if not force_full else {}
     active_sources = {path.name for path, _ in valid_docs}
@@ -322,6 +344,11 @@ def main() -> int:
     parser.add_argument("--report-path", type=str, default="", help="custom verification report path")
     parser.add_argument("--reference-corpus", type=str, default="", help="corpus used only for cross-batch checks")
     parser.add_argument("--no-reference-corpus", action="store_true", help="disable cross-batch reference corpus")
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="run A1 verification and write the report, then stop (no index or vector-store writes)",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
@@ -357,6 +384,7 @@ def main() -> int:
                 force_full=args.force_full,
                 report_path=Path(args.report_path) if args.report_path else None,
                 reference_corpus=reference_path,
+                verify_only=args.verify_only,
             )
     except NotImplementedError as exc:
         log("indexer stage not implemented yet", error=str(exc))
