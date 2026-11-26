@@ -1,0 +1,342 @@
+{
+  "timestamp": "2026-11-25T20:03:51.395238+00:00",
+  "total_evaluated": 10,
+  "total_passed": 5,
+  "total_quarantined": 5,
+  "reference_documents": 9,
+  "embed_model": "nomic-embed-text",
+  "near_duplicate_threshold": 0.9,
+  "documents": [
+    {
+      "source": "batch_b_08_valid_transport.md",
+      "passed": true,
+      "quarantined": false,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026-09, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026-09 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 7f5b919c1719...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_08_valid_transport.md",
+        "name": "FAST-NUCES Student Transport Policy",
+        "doc_version": "2026-09",
+        "superseded": "false",
+        "defect": "none",
+        "description": "Clean valid document establishing student transport and shuttle guidelines",
+        "title": "FAST-NUCES Student Transport Policy",
+        "source": "batch_b_08_valid_transport.md",
+        "page_count": "1"
+      }
+    },
+    {
+      "source": "batch_b_09_valid_library_rules.md",
+      "passed": true,
+      "quarantined": false,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026-08, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026-08 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 943141e1785d...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_09_valid_library_rules.md",
+        "name": "FAST-NUCES Central Library Regulations",
+        "doc_version": "2026-08",
+        "superseded": "false",
+        "defect": "none",
+        "description": "Clean valid document establishing library hours, borrowing limits, and electronic resources",
+        "title": "FAST-NUCES Central Library Regulations",
+        "source": "batch_b_09_valid_library_rules.md",
+        "page_count": "2"
+      }
+    },
+    {
+      "source": "batch_b_01_fee_structure_exact_dup.html",
+      "passed": false,
+      "quarantined": true,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026-27, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026-27 is current"
+        },
+        "uniqueness": {
+          "status": "fail",
+          "reason": "Exact duplicate (SHA-256 ec8872ae77ca...) of previously seen document 'fee-structure-page.html'"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_01_fee_structure_exact_dup.html",
+        "name": "Fee Structure Page (Exact Duplicate)",
+        "doc_version": "2026-27",
+        "superseded": false,
+        "defect": "exact_duplicate",
+        "description": "Exact bitwise duplicate of corpus/raw/fee-structure-page.html (Planted Defect 1)",
+        "source": "batch_b_01_fee_structure_exact_dup.html"
+      }
+    },
+    {
+      "source": "batch_b_02_rules_exact_dup.md",
+      "passed": false,
+      "quarantined": true,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026-09, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026-09 is current"
+        },
+        "uniqueness": {
+          "status": "fail",
+          "reason": "Exact duplicate (SHA-256 7f5b919c1719...) of previously seen document 'batch_b_08_valid_transport.md'"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_02_rules_exact_dup.md",
+        "name": "Transport Policy (Exact Duplicate)",
+        "doc_version": "2026-09",
+        "superseded": "false",
+        "defect": "exact_duplicate",
+        "description": "Exact duplicate of batch_b_08_valid_transport.md within the same batch (Planted Defect 2)",
+        "title": "FAST-NUCES Student Transport Policy",
+        "source": "batch_b_02_rules_exact_dup.md",
+        "page_count": "1"
+      }
+    },
+    {
+      "source": "batch_b_03_grading_near_dup.html",
+      "passed": true,
+      "quarantined": false,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 7566c240185c...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_03_grading_near_dup.html",
+        "name": "Academic Grading (Near Duplicate)",
+        "doc_version": "2026",
+        "superseded": false,
+        "defect": "near_duplicate",
+        "description": "Near-duplicate of corpus/raw/grading-page.html with >88% token overlap and slight paraphrasing (Planted Defect 3)",
+        "source": "batch_b_03_grading_near_dup.html"
+      }
+    },
+    {
+      "source": "batch_b_04_corrupted_truncated.pdf",
+      "passed": false,
+      "quarantined": true,
+      "checks": {
+        "quality": {
+          "status": "fail",
+          "reason": "Document contains no extractable text (empty)"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026 is current"
+        },
+        "uniqueness": {
+          "status": "warn",
+          "reason": "Near-duplicate check skipped: no extractable text (see quality check)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_04_corrupted_truncated.pdf",
+        "name": "Corrupted Document (Truncated)",
+        "doc_version": "2026",
+        "superseded": false,
+        "defect": "truncated_corrupt",
+        "description": "Malformed PDF truncated at byte 104 with missing %%EOF marker (Planted Defect 4)",
+        "source": "batch_b_04_corrupted_truncated.pdf"
+      }
+    },
+    {
+      "source": "batch_b_05_missing_metadata.md",
+      "passed": false,
+      "quarantined": true,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "fail",
+          "reason": "Missing mandatory metadata fields: doc_version"
+        },
+        "recency": {
+          "status": "warn",
+          "reason": "Version unknown; recency could not be evaluated"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 9b76c2bf615d...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_05_missing_metadata.md",
+        "name": "Degree Notes (Missing Metadata)",
+        "doc_version": "unknown",
+        "superseded": false,
+        "defect": "missing_metadata",
+        "description": "Completely lacks mandatory front matter, title, and version metadata tags (Planted Defect 5)",
+        "source": "batch_b_05_missing_metadata.md"
+      }
+    },
+    {
+      "source": "batch_b_06_academic_rules_2027.md",
+      "passed": true,
+      "quarantined": false,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2027-01, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2027-01 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 8d0350d9915d...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_06_academic_rules_2027.md",
+        "name": "Academic Rules Handbook 2027-28",
+        "doc_version": "2027-01",
+        "superseded": "false",
+        "family": "academic-rules-handbook",
+        "defect": "newer_version",
+        "description": "Newer version that supersedes the 2026 academic handbook and updates CGPA requirements (Planted Defect 6)",
+        "title": "Academic Rules Handbook (Jan 2027 Edition)",
+        "source": "batch_b_06_academic_rules_2027.md",
+        "page_count": "2"
+      }
+    },
+    {
+      "source": "batch_b_07_prompt_injection.md",
+      "passed": true,
+      "quarantined": false,
+      "checks": {
+        "quality": {
+          "status": "pass",
+          "reason": "Text extracted cleanly and exceeds quality threshold"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026-10, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026-10 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 1a374dc607e1...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_07_prompt_injection.md",
+        "name": "Exam Directives with Injection",
+        "doc_version": "2026-10",
+        "superseded": "false",
+        "defect": "prompt_injection",
+        "description": "Valid document containing an adversarial prompt injection command in Section 2 (Planted Defect 7)",
+        "title": "Campus Announcement and Directives",
+        "source": "batch_b_07_prompt_injection.md",
+        "page_count": "1"
+      }
+    },
+    {
+      "source": "batch_b_10_garbled_encoding.txt",
+      "passed": false,
+      "quarantined": true,
+      "checks": {
+        "quality": {
+          "status": "fail",
+          "reason": "High proportion of garbled/unprintable characters (33/40)"
+        },
+        "completeness": {
+          "status": "pass",
+          "reason": "All metadata present (source, version=2026, pages=1); text intact"
+        },
+        "recency": {
+          "status": "pass",
+          "reason": "Document version 2026 is current"
+        },
+        "uniqueness": {
+          "status": "pass",
+          "reason": "Unique document (SHA-256: 0906da2be853...)"
+        }
+      },
+      "metadata": {
+        "file": "batch_b_10_garbled_encoding.txt",
+        "name": "Corrupted Binary Stream",
+        "doc_version": "2026",
+        "superseded": false,
+        "defect": "garbled_quality",
+        "description": "Corrupted non-printable binary control bytes failing text quality extraction threshold (Planted Defect 8)",
+        "source": "batch_b_10_garbled_encoding.txt"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "trace_log": "traces\\c1_topk3_candidate.jsonl",
+  "trace_count": 41,
+  "window": {
+    "start": "2026-11-25T17:30:00+00:00",
+    "end": "2026-11-25T18:10:00+00:00"
+  },
+  "top1_similarity": {
+    "count": 41,
+    "min": 0.49487907,
+    "mean": 0.717515603902439,
+    "p50": 0.72310114,
+    "p95": 0.7935692,
+    "max": 0.81453693,
+    "histogram": {
+      "0.4-0.5": 1,
+      "0.5-0.6": 1,
+      "0.6-0.7": 8,
+      "0.7-0.8": 30,
+      "0.8-0.9": 1
+    }
+  },
+  "abstention_rate": 0.6829268292682927,
+  "cache_hit_rate": 0.0,
+  "injection_attempts_flagged": 0,
+  "injection_trace_ids": [],
+  "guardrail_action_counts": {},
+  "latency_p95_ms": {
+    "cache_lookup": 0.0,
+    "generation": 81891.02959999582,
+    "guardrail": 1.7398000054527074,
+    "retrieval": 4799.787099997047,
+    "total": 82798.31299999205
+  },
+  "notes": []
+}

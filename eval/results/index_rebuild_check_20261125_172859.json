@@ -1,0 +1,594 @@
+{
+  "generated_at": "2026-11-25T17:28:59.999241+00:00",
+  "collection": "rahbar_partb_eval",
+  "chroma": "localhost:8100",
+  "state_file": "D:\\RahbarLocalChroma\\pre_stage1_backup\\.index_state.json",
+  "baseline_result": "D:\\FAST UNIVERSITY\\semester 5\\SCD\\Assig_2\\eval\\results\\eval_run_20261123_184859_judge_audit.json",
+  "chunk_ids": {
+    "original_count": 501,
+    "rebuilt_count": 501,
+    "missing_from_rebuilt": [],
+    "extra_in_rebuilt": [],
+    "superseded_flag_mismatch": [],
+    "per_document": {
+      "academic-rules-handbook-jun-2026.pdf": {
+        "original": 236,
+        "rebuilt": 236
+      },
+      "annual-report-2019-20.pdf": {
+        "original": 40,
+        "rebuilt": 40
+      },
+      "fee-structure-page.html": {
+        "original": 2,
+        "rebuilt": 2
+      },
+      "grading-page.html": {
+        "original": 3,
+        "rebuilt": 3
+      },
+      "prospectus-2026-academic-rules-and-regulations.pdf": {
+        "original": 22,
+        "rebuilt": 22
+      },
+      "student-handbook-jun-2026.pdf": {
+        "original": 197,
+        "rebuilt": 197
+      },
+      "undergraduate-academic-rules-aug-2023.pdf": {
+        "original": 1,
+        "rebuilt": 1
+      }
+    },
+    "match": true
+  },
+  "retrieval_replay": {
+    "questions": 27,
+    "same_ids_same_order": 26,
+    "scores_within_tolerance": 26,
+    "score_tolerance": 0.0001,
+    "top_k": 5,
+    "items": [
+      {
+        "id": "q01",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.569e-05,
+        "baseline_ids": [
+          "prospectus-2026-academic-31e92e4fbe7bb635",
+          "prospectus-2026-academic-d4e10ca0c611e6d1",
+          "grading-page_html-734186608a43379e",
+          "academic-rules-handbook--a253e3416cddba32",
+          "academic-rules-handbook--a50f0ee4decc8af1"
+        ],
+        "rebuilt_ids": [
+          "prospectus-2026-academic-31e92e4fbe7bb635",
+          "prospectus-2026-academic-d4e10ca0c611e6d1",
+          "grading-page_html-734186608a43379e",
+          "academic-rules-handbook--a253e3416cddba32",
+          "academic-rules-handbook--a50f0ee4decc8af1"
+        ]
+      },
+      {
+        "id": "q02",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 4.68e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--eb4851ab61167b0b",
+          "academic-rules-handbook--864b24b872aa0548",
+          "prospectus-2026-academic-3954245a8d61b521"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--eb4851ab61167b0b",
+          "academic-rules-handbook--864b24b872aa0548",
+          "prospectus-2026-academic-3954245a8d61b521"
+        ]
+      },
+      {
+        "id": "q03",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.557e-05,
+        "baseline_ids": [
+          "prospectus-2026-academic-252c739894a40d2c",
+          "grading-page_html-1250f629bd510e6c",
+          "prospectus-2026-academic-85b65aa1b473369f",
+          "academic-rules-handbook--7eabb04a633d2149",
+          "academic-rules-handbook--86f74c554ac72307"
+        ],
+        "rebuilt_ids": [
+          "prospectus-2026-academic-252c739894a40d2c",
+          "grading-page_html-1250f629bd510e6c",
+          "prospectus-2026-academic-85b65aa1b473369f",
+          "academic-rules-handbook--7eabb04a633d2149",
+          "academic-rules-handbook--86f74c554ac72307"
+        ]
+      },
+      {
+        "id": "q04",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.284e-05,
+        "baseline_ids": [
+          "grading-page_html-6e6f7a12ec681e21",
+          "academic-rules-handbook--40bbc2fac042c826",
+          "prospectus-2026-academic-0c2d41c799a06f19",
+          "academic-rules-handbook--4356b9d093fc0bea",
+          "academic-rules-handbook--16e4b4b63c09be10"
+        ],
+        "rebuilt_ids": [
+          "grading-page_html-6e6f7a12ec681e21",
+          "academic-rules-handbook--40bbc2fac042c826",
+          "prospectus-2026-academic-0c2d41c799a06f19",
+          "academic-rules-handbook--4356b9d093fc0bea",
+          "academic-rules-handbook--16e4b4b63c09be10"
+        ]
+      },
+      {
+        "id": "q05",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 4.787e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--fb8bd3a5bbb6185f",
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--be62497c2acfe18c"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--fb8bd3a5bbb6185f",
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--be62497c2acfe18c"
+        ]
+      },
+      {
+        "id": "q06",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 6.258e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--45a24e6ce02ed338",
+          "academic-rules-handbook--2c4ba6a7771021a1",
+          "academic-rules-handbook--b81ab8bc287973b6",
+          "academic-rules-handbook--812898a13a1e799e",
+          "academic-rules-handbook--4b3767e5c1218ea0"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--45a24e6ce02ed338",
+          "academic-rules-handbook--2c4ba6a7771021a1",
+          "academic-rules-handbook--b81ab8bc287973b6",
+          "academic-rules-handbook--812898a13a1e799e",
+          "academic-rules-handbook--4b3767e5c1218ea0"
+        ]
+      },
+      {
+        "id": "q07",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.23e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--d42de8a45246f449",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "prospectus-2026-academic-478b326c0766e681",
+          "student-handbook-jun-202-d8de3c1e288c20bd",
+          "student-handbook-jun-202-f9d92b70130fbbe9"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--d42de8a45246f449",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "prospectus-2026-academic-478b326c0766e681",
+          "student-handbook-jun-202-d8de3c1e288c20bd",
+          "student-handbook-jun-202-f9d92b70130fbbe9"
+        ]
+      },
+      {
+        "id": "q08",
+        "same_ids_same_order": false,
+        "same_id_set": false,
+        "max_score_diff": 3.481e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "academic-rules-handbook--e29067a56f619475",
+          "academic-rules-handbook--ae98efda0f14d8dd",
+          "student-handbook-jun-202-d0a66467a0b18e57"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "student-handbook-jun-202-d0a66467a0b18e57",
+          "student-handbook-jun-202-123b71c95b7d7482",
+          "academic-rules-handbook--e29067a56f619475"
+        ]
+      },
+      {
+        "id": "q09",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 6.174e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--9e8212c697dfe703",
+          "academic-rules-handbook--09d78ddaeeea431a",
+          "academic-rules-handbook--a7e84364a84ce760",
+          "academic-rules-handbook--d42de8a45246f449",
+          "academic-rules-handbook--3c3b8c97e415b244"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--9e8212c697dfe703",
+          "academic-rules-handbook--09d78ddaeeea431a",
+          "academic-rules-handbook--a7e84364a84ce760",
+          "academic-rules-handbook--d42de8a45246f449",
+          "academic-rules-handbook--3c3b8c97e415b244"
+        ]
+      },
+      {
+        "id": "q10",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 7.761e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--7eabb04a633d2149",
+          "academic-rules-handbook--7dcf6777f3511507",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "prospectus-2026-academic-03939aa54cf22de7"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--7eabb04a633d2149",
+          "academic-rules-handbook--7dcf6777f3511507",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "prospectus-2026-academic-03939aa54cf22de7"
+        ]
+      },
+      {
+        "id": "q11",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 0.00010967,
+        "baseline_ids": [
+          "academic-rules-handbook--9f84280a4f094a54",
+          "prospectus-2026-academic-b10e657e20a33f3f",
+          "academic-rules-handbook--336507e3aaf16ad2",
+          "prospectus-2026-academic-d4e10ca0c611e6d1",
+          "academic-rules-handbook--11e65bf79f82d9e8"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--9f84280a4f094a54",
+          "prospectus-2026-academic-b10e657e20a33f3f",
+          "academic-rules-handbook--336507e3aaf16ad2",
+          "prospectus-2026-academic-d4e10ca0c611e6d1",
+          "academic-rules-handbook--11e65bf79f82d9e8"
+        ]
+      },
+      {
+        "id": "q12",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.482e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-6205574d7434194b",
+          "prospectus-2026-academic-31e92e4fbe7bb635",
+          "academic-rules-handbook--422d05206b518ba3",
+          "academic-rules-handbook--ce28adfd2adf73cf",
+          "student-handbook-jun-202-d3222f45c168b2f2"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-6205574d7434194b",
+          "prospectus-2026-academic-31e92e4fbe7bb635",
+          "academic-rules-handbook--422d05206b518ba3",
+          "academic-rules-handbook--ce28adfd2adf73cf",
+          "student-handbook-jun-202-d3222f45c168b2f2"
+        ]
+      },
+      {
+        "id": "q13",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.825e-05,
+        "baseline_ids": [
+          "prospectus-2026-academic-03939aa54cf22de7",
+          "grading-page_html-6e6f7a12ec681e21",
+          "academic-rules-handbook--7dcf6777f3511507",
+          "academic-rules-handbook--52b30d2a8b4cc049",
+          "academic-rules-handbook--03b39ce20ab42965"
+        ],
+        "rebuilt_ids": [
+          "prospectus-2026-academic-03939aa54cf22de7",
+          "grading-page_html-6e6f7a12ec681e21",
+          "academic-rules-handbook--7dcf6777f3511507",
+          "academic-rules-handbook--52b30d2a8b4cc049",
+          "academic-rules-handbook--03b39ce20ab42965"
+        ]
+      },
+      {
+        "id": "q14",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 5.865e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--4feb2c21e6025c47",
+          "academic-rules-handbook--ff1c8132c3f28864",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--e1f9c283c2a8a7a4"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--4feb2c21e6025c47",
+          "academic-rules-handbook--ff1c8132c3f28864",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--e1f9c283c2a8a7a4"
+        ]
+      },
+      {
+        "id": "q15",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 5.448e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--5ccd1c789e769c51",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "academic-rules-handbook--24df148a8eadea92",
+          "academic-rules-handbook--cdd9271ad1c3f37d",
+          "academic-rules-handbook--9f3000c6f15cc307"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--5ccd1c789e769c51",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "academic-rules-handbook--24df148a8eadea92",
+          "academic-rules-handbook--cdd9271ad1c3f37d",
+          "academic-rules-handbook--9f3000c6f15cc307"
+        ]
+      },
+      {
+        "id": "q16",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.27e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-145f39e7e741f838",
+          "student-handbook-jun-202-daf00d9cc72f2523",
+          "student-handbook-jun-202-d3222f45c168b2f2",
+          "student-handbook-jun-202-0a67c13a73f21da3",
+          "student-handbook-jun-202-1f4841a5ee64bf60"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-145f39e7e741f838",
+          "student-handbook-jun-202-daf00d9cc72f2523",
+          "student-handbook-jun-202-d3222f45c168b2f2",
+          "student-handbook-jun-202-0a67c13a73f21da3",
+          "student-handbook-jun-202-1f4841a5ee64bf60"
+        ]
+      },
+      {
+        "id": "q17",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 4.147e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-145f39e7e741f838",
+          "academic-rules-handbook--b9a9de9f71c6c339",
+          "student-handbook-jun-202-d91a845b039248ca",
+          "student-handbook-jun-202-713787f6b7900c52",
+          "academic-rules-handbook--4006a7d27c5a72a0"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-145f39e7e741f838",
+          "academic-rules-handbook--b9a9de9f71c6c339",
+          "student-handbook-jun-202-d91a845b039248ca",
+          "student-handbook-jun-202-713787f6b7900c52",
+          "academic-rules-handbook--4006a7d27c5a72a0"
+        ]
+      },
+      {
+        "id": "q18",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.627e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-08bd6486275d3ffc",
+          "student-handbook-jun-202-d3222f45c168b2f2",
+          "student-handbook-jun-202-503e287e507986bf",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "student-handbook-jun-202-145f39e7e741f838"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-08bd6486275d3ffc",
+          "student-handbook-jun-202-d3222f45c168b2f2",
+          "student-handbook-jun-202-503e287e507986bf",
+          "fee-structure-page_html-384ed345d204e5ce",
+          "student-handbook-jun-202-145f39e7e741f838"
+        ]
+      },
+      {
+        "id": "q19",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.545e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--910df5cf10419f2f",
+          "student-handbook-jun-202-e1d4bc5b5e42e5c9",
+          "student-handbook-jun-202-2ee589eb40fbbb06",
+          "student-handbook-jun-202-cf81dd7b3b670dc0",
+          "student-handbook-jun-202-93c08e540263a49c"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--910df5cf10419f2f",
+          "student-handbook-jun-202-e1d4bc5b5e42e5c9",
+          "student-handbook-jun-202-2ee589eb40fbbb06",
+          "student-handbook-jun-202-cf81dd7b3b670dc0",
+          "student-handbook-jun-202-93c08e540263a49c"
+        ]
+      },
+      {
+        "id": "q20",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.922e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--4143420d7b7c1930",
+          "academic-rules-handbook--cd8d84e2f6577f2e",
+          "prospectus-2026-academic-c06c31af0defd754",
+          "prospectus-2026-academic-3954245a8d61b521",
+          "student-handbook-jun-202-d3222f45c168b2f2"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--4143420d7b7c1930",
+          "academic-rules-handbook--cd8d84e2f6577f2e",
+          "prospectus-2026-academic-c06c31af0defd754",
+          "prospectus-2026-academic-3954245a8d61b521",
+          "student-handbook-jun-202-d3222f45c168b2f2"
+        ]
+      },
+      {
+        "id": "q21",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.696e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--2976864c184992a2",
+          "academic-rules-handbook--7738bb23557ea961",
+          "academic-rules-handbook--17723a2daa580e6c",
+          "academic-rules-handbook--2cb5c2e29f080653",
+          "academic-rules-handbook--a50f0ee4decc8af1"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--2976864c184992a2",
+          "academic-rules-handbook--7738bb23557ea961",
+          "academic-rules-handbook--17723a2daa580e6c",
+          "academic-rules-handbook--2cb5c2e29f080653",
+          "academic-rules-handbook--a50f0ee4decc8af1"
+        ]
+      },
+      {
+        "id": "q22",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 1.936e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-7eff47dc48672813",
+          "student-handbook-jun-202-92d95f0afbec1460",
+          "student-handbook-jun-202-7f12d783bc9f3936",
+          "student-handbook-jun-202-e93ca81ace4e4e2e",
+          "student-handbook-jun-202-63e2d5cc91b0f305"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-7eff47dc48672813",
+          "student-handbook-jun-202-92d95f0afbec1460",
+          "student-handbook-jun-202-7f12d783bc9f3936",
+          "student-handbook-jun-202-e93ca81ace4e4e2e",
+          "student-handbook-jun-202-63e2d5cc91b0f305"
+        ]
+      },
+      {
+        "id": "q23",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 2.007e-05,
+        "baseline_ids": [
+          "student-handbook-jun-202-6205574d7434194b",
+          "academic-rules-handbook--b131519e20535a55",
+          "student-handbook-jun-202-9381b6aa737e211b",
+          "student-handbook-jun-202-d3d9321cc85cfb78",
+          "academic-rules-handbook--47e1758842064c97"
+        ],
+        "rebuilt_ids": [
+          "student-handbook-jun-202-6205574d7434194b",
+          "academic-rules-handbook--b131519e20535a55",
+          "student-handbook-jun-202-9381b6aa737e211b",
+          "student-handbook-jun-202-d3d9321cc85cfb78",
+          "academic-rules-handbook--47e1758842064c97"
+        ]
+      },
+      {
+        "id": "q24",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.554e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--b9a9de9f71c6c339",
+          "academic-rules-handbook--fb8bd3a5bbb6185f"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--cf6a156ce025d45d",
+          "academic-rules-handbook--16e4b4b63c09be10",
+          "academic-rules-handbook--b9a9de9f71c6c339",
+          "academic-rules-handbook--fb8bd3a5bbb6185f"
+        ]
+      },
+      {
+        "id": "q25",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 4.328e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--a253e3416cddba32",
+          "academic-rules-handbook--17723a2daa580e6c",
+          "academic-rules-handbook--2976864c184992a2",
+          "academic-rules-handbook--0726ce195b9fa131"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--a50f0ee4decc8af1",
+          "academic-rules-handbook--a253e3416cddba32",
+          "academic-rules-handbook--17723a2daa580e6c",
+          "academic-rules-handbook--2976864c184992a2",
+          "academic-rules-handbook--0726ce195b9fa131"
+        ]
+      },
+      {
+        "id": "q26",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 3.314e-05,
+        "baseline_ids": [
+          "prospectus-2026-academic-478b326c0766e681",
+          "academic-rules-handbook--0cb365516d7b2b77",
+          "student-handbook-jun-202-75d35e6445b4d322",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "student-handbook-jun-202-5c0efb3c900df1c0"
+        ],
+        "rebuilt_ids": [
+          "prospectus-2026-academic-478b326c0766e681",
+          "academic-rules-handbook--0cb365516d7b2b77",
+          "student-handbook-jun-202-75d35e6445b4d322",
+          "student-handbook-jun-202-49b43820cc75ffca",
+          "student-handbook-jun-202-5c0efb3c900df1c0"
+        ]
+      },
+      {
+        "id": "q27",
+        "same_ids_same_order": true,
+        "same_id_set": true,
+        "max_score_diff": 6.157e-05,
+        "baseline_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "academic-rules-handbook--1a416bf845f8e84f",
+          "academic-rules-handbook--719c205bb965d474",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--2976864c184992a2"
+        ],
+        "rebuilt_ids": [
+          "academic-rules-handbook--d59bafaccd1bbfb0",
+          "academic-rules-handbook--1a416bf845f8e84f",
+          "academic-rules-handbook--719c205bb965d474",
+          "academic-rules-handbook--1a02c3f0d455257e",
+          "academic-rules-handbook--2976864c184992a2"
+        ]
+      }
+    ]
+  }
+}

@@ -1,16 +1,3 @@
-"""
-RAHBAR evaluation runner.
-
-Usage:
-    python eval/run_eval.py --api http://127.0.0.1:8000
-    python eval/run_eval.py --api http://127.0.0.1 --host rahbar.local --update-baseline
-
-The script sends every question in eval/golden.yaml to the live API, computes
-recall@3, recall@5, citation validity, and abstention correctness, then writes
-the results to eval/results.json. With --update-baseline it also overwrites
-eval/baseline.json. The process exits non-zero if any CI gate (section 5.4)
-is violated.
-"""
 #!/usr/bin/env python3
 """Score a running RAHBAR against a golden set, and gate CI on the result (section 5).
 

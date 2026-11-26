@@ -1,0 +1,94 @@
+{
+  "gates": [
+    {
+      "id": "component_recall_at_5",
+      "path": "component.recall_at_5",
+      "op": ">=",
+      "aggregate": "min",
+      "delta": -0.02,
+      "required": true,
+      "rationale": "Assignment C2 example: recall@5 may not drop by more than 2 points; audited baseline worst is 0.1364."
+    },
+    {
+      "id": "component_mrr",
+      "path": "component.mrr",
+      "op": ">=",
+      "aggregate": "min",
+      "delta": -0.02,
+      "required": true,
+      "rationale": "Retrieval ranking must not regress more than 2 points from the audited baseline 0.0682."
+    },
+    {
+      "id": "noise_recall_at_5_delta",
+      "path": "noise_test.deltas.recall_at_5",
+      "op": ">=",
+      "aggregate": "min",
+      "delta": -0.02,
+      "required": true,
+      "rationale": "Noise robustness must not worsen by more than 2 points from the baseline -0.0455."
+    },
+    {
+      "id": "e2e_abstention_correctness",
+      "path": "e2e.abstention_correctness",
+      "op": ">=",
+      "aggregate": "min",
+      "absolute": 1.0,
+      "required": true,
+      "rationale": "Assignment C2 requires abstention correctness not lower than the baseline 1.0."
+    },
+    {
+      "id": "e2e_citation_validity",
+      "path": "e2e.citation_validity",
+      "op": ">=",
+      "aggregate": "min",
+      "absolute": 1.0,
+      "required": true,
+      "rationale": "Citation validity was 1.0 in the audited baseline and must remain an invariant."
+    },
+    {
+      "id": "e2e_faithfulness_llm_judge_rate",
+      "path": "e2e.faithfulness_llm_judge_rate",
+      "op": ">=",
+      "aggregate": "min",
+      "absolute": 0.0,
+      "required": true,
+      "rationale": "Audited baseline is 0.0; the candidate must not regress below it."
+    },
+    {
+      "id": "judge_agreement",
+      "path": "e2e.judge_agreement.agreement",
+      "op": ">=",
+      "aggregate": "min",
+      "absolute": 0.30,
+      "required": true,
+      "rationale": "Audited baseline agreement is 0.3846; at least 0.30 keeps the judge usable against human labels."
+    },
+    {
+      "id": "e2e_latency_p95_ms",
+      "path": "e2e.latency_ms.p95",
+      "op": "<=",
+      "aggregate": "max",
+      "absolute": 125000.0,
+      "required": true,
+      "rationale": "Audited baseline worst p95 is 112970.86 ms; 125000 ms allows about 10 percent scheduling headroom."
+    },
+    {
+      "id": "e2e_answer_rate_answerable",
+      "path": "e2e.answer_rate_answerable",
+      "op": ">=",
+      "aggregate": "min",
+      "absolute": 0.20,
+      "required": true,
+      "rationale": "Audited baseline worst answer rate is 0.2727; 0.20 prevents excessive new abstention."
+    },
+    {
+      "id": "module_determinism_max_abs_difference",
+      "path": "module.determinism.max_abs_difference",
+      "op": "<=",
+      "aggregate": "max",
+      "absolute": 0.0,
+      "required": true,
+      "rationale": "Audited baseline is 0.0; changing TOP_K must not affect embedding determinism."
+    }
+  ]
+}
