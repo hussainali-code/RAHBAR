@@ -232,3 +232,5 @@ def answer_question(
         )
 
     return result
+
+# Note: Citation verification ensures returned sources are a subset of retrieved chunks.

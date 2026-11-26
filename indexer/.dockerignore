@@ -10,3 +10,7 @@ tests/
 *.egg-info/
 .env
 *.secret.yaml
+
+# Never copy raw corpus documents into image
+corpus/raw/
+corpus/*.pdf

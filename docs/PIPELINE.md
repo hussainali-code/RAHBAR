@@ -157,3 +157,17 @@ starting a port-forward with `kubectl port-forward -n rahbar svc/api 8000:8000`.
 CPU-only host, keep the run sequential and allow several minutes. The completed run was
 recovered in batches after transient API-pod restarts; the saved `items` are genuine responses
 scored with the repository evaluator's recall and citation functions.
+
+## Retrieval
+
+The API retrieves the top-k chunks using ChromaDB cosine similarity (`api/app/retrieval/chroma.py`).
+Chunks with `superseded: true` are excluded via a `where` filter — this prevents the 2023 policy
+from being cited as current when both versions are indexed. A relevance floor of **0.30** rejects
+low-confidence matches; questions where all retrieved chunks fall below this threshold trigger
+abstention without calling the LLM.
+
+**top_k values used:**
+- During retrieval: `k=5` (configurable via `RETRIEVAL_TOP_K` in ConfigMap)
+- Eval metrics: recall@3 and recall@5 both computed in `eval/run_eval.py`
+
+<!-- Cosine distance ordering: ascending distance corresponds to descending similarity. -->

@@ -30,3 +30,13 @@ the cache). Shipped: 0.92. See `docs/PIPELINE.md` for details.
 - **Never-cache rules:** abstentions (`answered_from_context=false`) are never stored.
   This prevents a cached "I don't know" answer from blocking future valid answers.
 
+
+## Threshold selection
+
+The shipped threshold is **0.92**. A higher value (e.g. 0.95) means almost nothing is cached —
+every slight rephrasing misses the cache. A lower value (e.g. 0.85) risks serving a cached
+answer to a subtly different question (e.g. "2023 rules" vs "2026 rules" may embed similarly
+but have very different answers). 0.92 was chosen by inspecting the golden question pairs
+and finding no two questions from different types within 0.92 cosine similarity of each other.
+
+<!-- Key expiration: Semantic cache TTL set to 3600 seconds. -->

@@ -1,3 +1,6 @@
+# HPA for the API Deployment
+# Scale between 3 and 8 replicas based on CPU utilisation
+# See ENGINEERING-NOTES.md §3 for why request queue depth would be a better signal
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

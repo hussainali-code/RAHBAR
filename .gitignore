@@ -26,3 +26,14 @@ htmlcov/
 # Local scratch
 *.log
 .DS_Store
+
+# Local cluster artifacts
+kubeconfig
+*.kubeconfig
+
+# Eval run artifacts (keep only committed results)
+eval/run_*.log
+
+# macOS
+.DS_Store
+._*
