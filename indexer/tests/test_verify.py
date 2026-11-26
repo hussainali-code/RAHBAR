@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 from pathlib import Path
 
 from indexer.pipeline.extract import extract
@@ -16,6 +17,7 @@ from indexer.pipeline.verify import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def _embed(texts: list[str]) -> list[list[float]]:
@@ -135,7 +137,15 @@ def test_batch_b_cross_batch_verification_quarantines_defective_files(tmp_path: 
     assert len(raw_items) >= 10
 
     extracted = [(path, extract(str(path), ver, sup), meta) for path, ver, sup, meta in raw_items]
-    reference_paths = [ROOT / "corpus" / "raw" / "grading-page.html", ROOT / "corpus" / "raw" / "fee-structure-page.html"]
+    # corpus/raw/ is git-ignored (fetched by corpus/fetch.py), so a clean CI checkout has no
+    # main-corpus files. Use tracked stand-ins: batch_b_01 is a byte-for-byte copy of
+    # corpus/raw/fee-structure-page.html (see corpus/batch_b/_index.json), so a copy of it under
+    # the original name gives the exact-duplicate reference; the grading reference is a small
+    # fixture for the near-duplicate check.
+    fee_reference = tmp_path / "references" / "fee-structure-page.html"
+    fee_reference.parent.mkdir()
+    shutil.copyfile(batch_b_dir / "batch_b_01_fee_structure_exact_dup.html", fee_reference)
+    reference_paths = [FIXTURES / "grading-page.html", fee_reference]
     references = [(path, extract(str(path), "2026", False), {}) for path in reference_paths]
 
     valid_docs, report = verifier.verify_corpus(extracted, {}, references)
@@ -152,6 +162,7 @@ def test_batch_b_cross_batch_verification_quarantines_defective_files(tmp_path: 
         "batch_b_09_valid_library_rules.md",
     }
     quarantine_sources = {result.source for result in report.documents if result.quarantined}
+    assert "batch_b_01_fee_structure_exact_dup.html" in quarantine_sources
     assert "batch_b_03_grading_near_dup.html" in quarantine_sources
     assert "batch_b_04_corrupted_truncated.pdf" in quarantine_sources
     assert "batch_b_05_missing_metadata.md" in quarantine_sources
