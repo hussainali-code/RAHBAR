@@ -12,6 +12,7 @@ Implements Paper Section 4.2.3 & 4.2.4:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import uuid
 from datetime import datetime, timezone
@@ -34,7 +35,13 @@ def get_client(settings: IndexerSettings) -> Any:
 
 
 def get_state_file_path(corpus_dir: str) -> Path:
-    return Path(corpus_dir) / ".index_state.json"
+    """Incremental-update state for one corpus directory.
+
+    INDEX_STATE_NAME lets a second collection built from the same data lake
+    (the Part F3 candidate collection) keep its own state, so its first run
+    embeds every chunk instead of reporting the corpus as unchanged.
+    """
+    return Path(corpus_dir) / os.environ.get("INDEX_STATE_NAME", ".index_state.json")
 
 
 def load_index_state(corpus_dir: str) -> dict[str, Any]:

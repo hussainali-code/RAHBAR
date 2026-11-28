@@ -133,8 +133,10 @@ def _write_verification_reports(
     corpus_dest.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    # On Kubernetes the image filesystem is read-only, so RESULTS_DIR points the
+    # per-run report copy at the results volume (Part F2).
     project_root = Path(__file__).resolve().parents[2]
-    results_dir = project_root / "eval" / "results"
+    results_dir = Path(os.environ.get("RESULTS_DIR") or project_root / "eval" / "results")
     results_dir.mkdir(parents=True, exist_ok=True)
     eval_dest = results_dir / f"verification_report_{timestamp}.json"
     eval_dest.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
