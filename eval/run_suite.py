@@ -78,7 +78,7 @@ def ask_live(api_url: str) -> AskFn:
     client = httpx.Client()
 
     def ask(question: str) -> dict[str, Any]:
-        for attempt in range(4):
+        for attempt in range(6):
             try:
                 response = client.post(
                     f"{api_url.rstrip('/')}/api/ask",
@@ -87,12 +87,13 @@ def ask_live(api_url: str) -> AskFn:
                 )
                 response.raise_for_status()
                 return response.json()
-            except (httpx.ReadTimeout, httpx.HTTPStatusError) as exc:
+            except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
+                # Transient: API pod restarting or node under memory pressure. 4xx is not retried.
                 if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
                     raise
-                if attempt == 3:
+                if attempt == 5:
                     raise
-                time.sleep(5 * (attempt + 1))
+                time.sleep(10 * (attempt + 1))
 
     return ask
 

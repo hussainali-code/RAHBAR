@@ -227,9 +227,10 @@ def run_pipeline(
         references=verification_report.reference_documents,
     )
     _write_verification_reports(verification_report, settings, report_path)
+    # A1 evidence in every run (also in `kubectl logs` of the ingestion Job).
+    _print_verification_table(verification_report.to_dict())
     if verify_only:
         # A1 only: no index state, archive or vector-store changes.
-        _print_verification_table(verification_report.to_dict())
         log("verify-only: stopped before index state and vector store", chunks_embedded=0)
         return 0
 
