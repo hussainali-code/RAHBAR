@@ -44,24 +44,26 @@ patches:
       apiVersion: v1
       kind: PersistentVolumeClaim
       metadata: {name: redis-data, namespace: rahbar}
-  # ── Part F5 resources (from kubectl top measurements, docs/PART_F.md) ────
+  # ── Part F5 resources, from kubectl top peaks (eval/results/k8s/f5_kubectl_top_*.txt) ──
+  # api peak 145m / 338Mi, chroma 46m / 614Mi, ingestion 1266m / 1211Mi.
+  # request ≈ steady use, limit ≈ 1.7-2x peak memory; CPU limit allows bursts (Ollama is off-cluster).
   - target: {kind: Deployment, name: api}
     patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/resources
-        value: {requests: {cpu: 100m, memory: 192Mi}, limits: {cpu: 1000m, memory: 512Mi}}
+        value: {requests: {cpu: 100m, memory: 320Mi}, limits: {cpu: 1000m, memory: 640Mi}}
   - target: {kind: StatefulSet, name: chroma}
     patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/resources
-        value: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: 1000m, memory: 1Gi}}
+        value: {requests: {cpu: 100m, memory: 512Mi}, limits: {cpu: 1000m, memory: 1Gi}}
   - target: {kind: Job, name: index}
     patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/resources
-        value: {requests: {cpu: 250m, memory: 384Mi}, limits: {cpu: 2000m, memory: 1536Mi}}
+        value: {requests: {cpu: 500m, memory: 768Mi}, limits: {cpu: 2000m, memory: 2Gi}}
   - target: {kind: CronJob, name: reindex}
     patch: |-
       - op: replace
         path: /spec/jobTemplate/spec/template/spec/containers/0/resources
-        value: {requests: {cpu: 250m, memory: 384Mi}, limits: {cpu: 2000m, memory: 1536Mi}}
+        value: {requests: {cpu: 500m, memory: 768Mi}, limits: {cpu: 2000m, memory: 2Gi}}

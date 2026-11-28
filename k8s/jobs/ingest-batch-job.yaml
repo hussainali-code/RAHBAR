@@ -49,9 +49,9 @@ spec:
             - --reference-corpus
             - /datalake/raw
           resources:
-            requests:
+            requests:          # F5: measured peak 1266m / 1211Mi
               cpu: "500m"
-              memory: "512Mi"
+              memory: "768Mi"
             limits:
               cpu: "2000m"
               memory: "2Gi"

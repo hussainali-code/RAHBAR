@@ -46,12 +46,13 @@ spec:
             - name: PYTHONUNBUFFERED
               value: "1"
           resources:
+            # F5: measured peak 36m CPU / 40Mi memory
             requests:
-              cpu: "100m"
-              memory: "128Mi"
+              cpu: "50m"
+              memory: "64Mi"
             limits:
               cpu: "500m"
-              memory: "256Mi"
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

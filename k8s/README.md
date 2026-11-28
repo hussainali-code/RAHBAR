@@ -50,11 +50,10 @@ This script runs:
 ```bash
 minikube start --driver=docker --cni=calico --cpus=4 --memory=3500 --disk-size=20g
 minikube addons enable metrics-server
-eval $(minikube docker-env)                      # build inside minikube: no image load step
-docker build -t rahbar-api:dev api
-docker build -f indexer/Dockerfile -t rahbar-indexer:dev .
-docker build -t rahbar-ui:dev ui
-docker build -t rahbar-eval:dev eval
+minikube image build -t rahbar-api:dev api                    # builds inside the node
+minikube image build -t rahbar-indexer:dev -f indexer/Dockerfile .
+minikube image build -t rahbar-ui:dev ui
+minikube image build -t rahbar-eval:dev eval
 kubectl apply -k k8s/overlays/local
 kubectl rollout status statefulset/chroma -n rahbar
 kubectl wait --for=condition=complete job/index -n rahbar --timeout=3600s

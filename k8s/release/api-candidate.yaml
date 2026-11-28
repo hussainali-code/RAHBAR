@@ -71,13 +71,15 @@ spec:
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 15
-            failureThreshold: 3
+            timeoutSeconds: 5
+            failureThreshold: 6
           readinessProbe:
             httpGet:
               path: /readyz
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
           startupProbe:
             httpGet:
@@ -92,11 +94,11 @@ spec:
                 command: ["/bin/sh", "-c", "sleep 5"]
           resources:
             requests:
-              cpu: "200m"
-              memory: "256Mi"
+              cpu: "100m"
+              memory: "320Mi"
             limits:
               cpu: "1000m"
-              memory: "512Mi"
+              memory: "640Mi"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
