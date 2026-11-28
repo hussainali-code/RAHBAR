@@ -1,0 +1,57 @@
+# Part F1 helper: a tiny pod that mounts the data-lake and artifact volumes so that
+#   - new batches can be copied in (kubectl cp, see scripts/k8s/load_batch.sh),
+#   - quarantine/archive/results/traces can be inspected or copied out for the report,
+#   - persistence can be shown across pod restarts.
+# It never talks to Chroma: the ingestion Job stays the only vector-store writer.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datalake-shell
+  namespace: rahbar
+  labels:
+    app: datalake-shell
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: datalake-shell
+  template:
+    metadata:
+      labels:
+        app: datalake-shell
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: shell
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "mkdir -p /datalake/raw /datalake/batches /artifacts/results /artifacts/traces && exec sleep 2147483647"]
+          resources:
+            requests:
+              cpu: "5m"
+              memory: "8Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: datalake
+              mountPath: /datalake
+            - name: artifacts
+              mountPath: /artifacts
+      volumes:
+        - name: datalake
+          persistentVolumeClaim:
+            claimName: rahbar-datalake
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts

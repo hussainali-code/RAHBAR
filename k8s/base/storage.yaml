@@ -1,0 +1,40 @@
+# Part F1: persistent storage for the RAGOps data lifecycle.
+#
+# rahbar-datalake  (mounted at /datalake)
+#   raw/                 the data lake: original corpus fetched by the ingestion Job
+#   raw/quarantine/      documents that failed A1 verification (never indexed)
+#   raw/archive/         superseded document versions (kept for rollback, A2)
+#   batches/<name>/      new batches copied in with scripts/k8s/load_batch.sh
+#   (.index_state*.json  incremental-update state, one file per collection)
+#
+# rahbar-artifacts (mounted at /artifacts)
+#   results/verification/  one A1 verification report per ingestion run
+#   results/k8s/           Part B suite results and C2 gate outputs from the eval Job
+#   traces/                JSON-line traces written by the API pods (F4)
+#
+# Both survive pod restarts and Job completion; only `kubectl delete pvc` removes them.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rahbar-datalake
+  namespace: rahbar
+  labels:
+    app.kubernetes.io/part-of: rahbar
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rahbar-artifacts
+  namespace: rahbar
+  labels:
+    app.kubernetes.io/part-of: rahbar
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,72 @@
+# Part F3: build the candidate's own collection (rahbar_candidate) from the same data lake.
+# Same image and same verification + incremental pipeline as the ingestion Job, so the
+# ingestion Job stays the only writer to the vector store. The live collection `rahbar`
+# and the Part B baseline are untouched. INDEX_STATE_NAME gives this collection its own
+# incremental-update state file on the data-lake volume.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-candidate
+  namespace: rahbar
+  labels:
+    app: indexer
+spec:
+  parallelism: 1
+  completions: 1
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: indexer
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: indexer
+          image: rahbar-indexer:dev
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: rahbar-config
+          env:
+            - name: CHROMA_COLLECTION
+              value: rahbar_candidate
+            - name: INDEX_STATE_NAME
+              value: .index_state.rahbar_candidate.json
+            - name: SKIP_FETCH
+              value: "true"
+            - name: RESULTS_DIR
+              value: /artifacts/results/verification
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: datalake
+              mountPath: /datalake
+            - name: artifacts
+              mountPath: /artifacts
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: datalake
+          persistentVolumeClaim:
+            claimName: rahbar-datalake
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts

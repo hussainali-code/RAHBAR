@@ -3,6 +3,10 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - configmap.yaml
+  - release-gate-configmap.yaml
+  - eval-target-configmap.yaml
+  - storage.yaml
+  - datalake-shell.yaml
   - chroma.yaml
   - redis.yaml
   - api.yaml

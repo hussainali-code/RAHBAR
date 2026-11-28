@@ -1,0 +1,79 @@
+# Part F2 / demo: ingest a NEW batch with verification, as a Job.
+# 1. copy the batch onto the data-lake volume:   scripts/k8s/load_batch.sh <local-dir> <name>
+# 2. run this Job (the script fills in BATCH_NAME): scripts/k8s/ingest_batch.sh <name>
+# The batch is verified (A1) against the existing data lake as reference corpus
+# (cross-batch duplicates and newer versions), failures are quarantined under
+# /datalake/batches/<name>/quarantine, and only accepted documents are embedded into the
+# live collection (A2). Created with `kubectl create -f` so each run gets a fresh name.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: ingest-batch-
+  namespace: rahbar
+  labels:
+    app: indexer
+    ingest: batch
+spec:
+  parallelism: 1
+  completions: 1
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: indexer
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: indexer
+          image: rahbar-indexer:dev
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: rahbar-config
+          env:
+            - name: BATCH_NAME
+              value: batch_b
+            - name: SKIP_FETCH
+              value: "true"
+            - name: RESULTS_DIR
+              value: /artifacts/results/verification
+          args:
+            - --corpus-dir
+            - /datalake/batches/$(BATCH_NAME)
+            - --reference-corpus
+            - /datalake/raw
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: datalake
+              mountPath: /datalake
+            - name: artifacts
+              mountPath: /artifacts
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: datalake
+          persistentVolumeClaim:
+            claimName: rahbar-datalake
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts

@@ -1,0 +1,67 @@
+# Assignment 03 (RAGOps) overlay for a single-node minikube on a laptop.
+#   kubectl apply -k k8s/overlays/local
+# Real retriever + host Ollama, one live API replica, no HPA scale-out, and no Redis
+# (the semantic cache was off in every Part B/C/E run, so it stays off here to keep the
+# cluster results comparable). Resource requests/limits are the Part F5 values; see
+# docs/PART_F.md for the measurements they come from.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  # ── live API: one replica, HPA pinned to 1 ───────────────────────────────
+  - target: {kind: Deployment, name: api}
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: {kind: HorizontalPodAutoscaler, name: api}
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 1
+  # ── cache off: remove Redis and its PVC, clear REDIS_URL ─────────────────
+  - target: {kind: ConfigMap, name: rahbar-config}
+    patch: |-
+      - op: replace
+        path: /data/REDIS_URL
+        value: ""
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: redis, namespace: rahbar}
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: {name: redis, namespace: rahbar}
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata: {name: redis-data, namespace: rahbar}
+  # ── Part F5 resources (from kubectl top measurements, docs/PART_F.md) ────
+  - target: {kind: Deployment, name: api}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: {requests: {cpu: 100m, memory: 192Mi}, limits: {cpu: 1000m, memory: 512Mi}}
+  - target: {kind: StatefulSet, name: chroma}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: 1000m, memory: 1Gi}}
+  - target: {kind: Job, name: index}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: {requests: {cpu: 250m, memory: 384Mi}, limits: {cpu: 2000m, memory: 1536Mi}}
+  - target: {kind: CronJob, name: reindex}
+    patch: |-
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/containers/0/resources
+        value: {requests: {cpu: 250m, memory: 384Mi}, limits: {cpu: 2000m, memory: 1536Mi}}

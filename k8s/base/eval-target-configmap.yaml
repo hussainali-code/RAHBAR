@@ -1,0 +1,19 @@
+# Part F2/F3: which API the evaluation Job tests and with which human labels.
+# Default = the C1 candidate. scripts/k8s/eval.sh rewrites it to test the live API,
+# the bad candidate, etc. GATE_BASELINE defaults to the audited Part B baseline that
+# C2 used (baked into the rahbar-eval image); point it at a cluster run on the
+# artifacts volume to compare against a baseline measured on this cluster.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rahbar-eval-target
+  namespace: rahbar
+  labels:
+    app.kubernetes.io/part-of: rahbar
+data:
+  EVAL_NAME: "candidate-topk3"
+  EVAL_API_URL: "http://api-candidate:8000"
+  EVAL_LABELS: "/app/eval/human_faithfulness_labels_c1_topk3.json"
+  GATE_BASELINE: "/app/eval/results/eval_run_20261123_184859_judge_audit.json"
+  JUDGE_MODEL: "llama3.2:3b"
+  EVAL_SEED: "42"

@@ -1,0 +1,74 @@
+# Part F2: re-apply the C2 gate to the latest saved result for EVAL_NAME, with the
+# CURRENT thresholds from ConfigMap rahbar-release-gate. Used to show that editing a
+# threshold changes the gate outcome without rebuilding the image (and without
+# re-running the long suite):
+#   kubectl delete job eval-gate -n rahbar --ignore-not-found
+#   kubectl apply -f k8s/jobs/gate-job.yaml && kubectl logs -f job/eval-gate -n rahbar
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eval-gate
+  namespace: rahbar
+  labels:
+    app: eval
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app: eval
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: eval
+          image: rahbar-eval:dev
+          imagePullPolicy: IfNotPresent
+          args: ["gate"]
+          envFrom:
+            - configMapRef:
+                name: rahbar-config        # OLLAMA_URL, EMBED_MODEL
+            - configMapRef:
+                name: rahbar-eval-target   # which API, labels, baseline
+          env:
+            - name: GATE_CONFIG
+              value: /config/release_gate.json
+            - name: RESULTS_ROOT
+              value: /artifacts/results/k8s
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: gate
+              mountPath: /config
+              readOnly: true
+            - name: artifacts
+              mountPath: /artifacts
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: gate
+          configMap:
+            name: rahbar-release-gate
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts
+        - name: tmp
+          emptyDir: {}

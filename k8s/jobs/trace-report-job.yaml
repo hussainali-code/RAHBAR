@@ -1,0 +1,58 @@
+# Part F4 / D3: run the trace report script over the traces the API pods wrote to the
+# artifacts volume, and save the summary next to them.
+#   kubectl delete job trace-report -n rahbar --ignore-not-found
+#   kubectl apply -f k8s/jobs/trace-report-job.yaml && kubectl logs -f job/trace-report -n rahbar
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: trace-report
+  namespace: rahbar
+  labels:
+    app: trace-report
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: trace-report
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: report
+          image: rahbar-eval:dev
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              mkdir -p /artifacts/results/traces
+              for log in /artifacts/traces/*.jsonl; do
+                echo "== $log"
+                python /app/eval/trace_tools.py summarize --log "$log" \
+                  --out "/artifacts/results/traces/trace_summary_$(basename "$log" .jsonl)_$(date -u +%Y%m%d_%H%M%S).json"
+              done
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: artifacts
+              mountPath: /artifacts
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts

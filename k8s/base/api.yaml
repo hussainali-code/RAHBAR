@@ -1,4 +1,10 @@
-# API: Deployment + ClusterIP Service (3 replicas, rolling update)
+# API: the LIVE query pipeline. Deployment + ClusterIP Service (rolling update).
+#
+# Part F3: the settings that define a release (TOP_K, collection, embedding model) are set
+# in the pod template below, not only in the shared ConfigMap. Every release therefore
+# creates a new Deployment revision that `kubectl rollout undo` can reverse, and the rolling
+# update uses maxUnavailable: 0 so the old pod keeps serving until the new one is Ready
+# (/readyz checks the collection exists, is non-empty and matches EMBED_MODEL).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,8 +12,12 @@ metadata:
   namespace: rahbar
   labels:
     app: api
+  annotations:
+    kubernetes.io/change-cause: "baseline: TOP_K=5 collection=rahbar embed=nomic-embed-text"
 spec:
   replicas: 3
+  revisionHistoryLimit: 10
+  progressDeadlineSeconds: 180
   selector:
     matchLabels:
       app: api
@@ -20,12 +30,15 @@ spec:
     metadata:
       labels:
         app: api
+        role: query-api
+        track: live
     spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        fsGroup: 1000
       containers:
         - name: api
           image: rahbar-api:dev
@@ -42,6 +55,18 @@ spec:
                   name: rahbar-secret
                   key: LLM_API_KEY
                   optional: true
+            # Release-defining settings (Part C1 / F3). Override the ConfigMap values.
+            - name: TOP_K
+              value: "5"
+            - name: CHROMA_COLLECTION
+              value: "rahbar"
+            - name: EMBED_MODEL
+              value: "nomic-embed-text"
+            # Part F4: traces to stdout (kubectl logs) and to the artifacts volume.
+            - name: TRACE_LOG_PATH
+              value: /artifacts/traces/api-live.jsonl
+            - name: RELEASE_TRACK
+              value: live
           livenessProbe:
             httpGet:
               path: /healthz
@@ -83,9 +108,14 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: artifacts
+              mountPath: /artifacts
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts
 ---
 apiVersion: v1
 kind: Service
