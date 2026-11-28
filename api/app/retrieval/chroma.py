@@ -75,6 +75,8 @@ class ChromaRetriever:
                 section=str(meta.get("section", "")),
                 page=int(meta["page"]) if meta.get("page") is not None else None,
                 score=similarity,
+                doc_version=str(meta.get("doc_version", "")) or None,
+                superseded=bool(meta.get("superseded", False)),
             ))
         return passages
 

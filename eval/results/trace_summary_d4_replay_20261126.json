@@ -1,0 +1,40 @@
+{
+  "trace_log": "traces\\d4_guardrail_replay.jsonl",
+  "trace_count": 2,
+  "window": {
+    "start": "0001-01-01T00:00:00+00:00",
+    "end": "2026-11-25T19:43:16.869685+00:00"
+  },
+  "top1_similarity": {
+    "count": 2,
+    "min": 0.58574963,
+    "mean": 0.58574963,
+    "p50": 0.58574963,
+    "p95": 0.58574963,
+    "max": 0.58574963,
+    "histogram": {
+      "0.5-0.6": 2
+    }
+  },
+  "abstention_rate": 1.0,
+  "cache_hit_rate": 0.0,
+  "injection_attempts_flagged": 2,
+  "injection_trace_ids": [
+    "65d6be69f75c451cb8567412df891adc",
+    "537caab872474c5998d588f33b19681f"
+  ],
+  "guardrail_action_counts": {
+    "injection_passage_dropped": 2,
+    "injection_redacted": 6
+  },
+  "latency_p95_ms": {
+    "cache_lookup": 0.0,
+    "generation": 61215.46070000841,
+    "guardrail": 0.35535999631974846,
+    "retrieval": 0.004020002234028652,
+    "total": 61217.22927998999
+  },
+  "notes": [
+    "only 2 trace(s) in window: p50/p95 and rates are computed but are not statistically meaningful below 20 traces"
+  ]
+}

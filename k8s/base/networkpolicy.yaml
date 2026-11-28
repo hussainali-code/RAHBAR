@@ -1,3 +1,5 @@
+# NetworkPolicy — deny-by-default then allow only required paths
+# See docs/ENGINEERING-NOTES.md for why DNS egress must also be allowed
 # Deny by default; add only the flows used by each component.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -16,9 +18,10 @@ metadata:
   name: allow-api
   namespace: rahbar
 spec:
+  # Live (app: api) and candidate (app: api-candidate) query APIs share role: query-api.
   podSelector:
     matchLabels:
-      app: api
+      role: query-api
   policyTypes:
     - Ingress
     - Egress
@@ -27,6 +30,9 @@ spec:
         - podSelector:
             matchLabels:
               app: ui
+        - podSelector:
+            matchLabels:
+              app: eval
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: ingress-nginx
@@ -91,11 +97,13 @@ spec:
       app: chroma
   policyTypes:
     - Ingress
+  # Only the query APIs (read) and the ingestion Jobs (the single writer) reach Chroma.
+  # The eval Job has no route to Chroma: it can only call the API.
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              app: api
+              role: query-api
         - podSelector:
             matchLabels:
               app: indexer
@@ -117,7 +125,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: api
+              role: query-api
       ports:
         - port: 6379
 ---
@@ -153,3 +161,35 @@ spec:
     - ports:
         - port: 80
         - port: 443
+---
+# Part F2: the evaluation Job may call the query APIs and Ollama (embedding module test
+# and LLM judge) and nothing else; in particular it cannot reach Chroma.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-eval
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app: eval
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              role: query-api
+      ports:
+        - port: 8000
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
+        - port: 11434
+          protocol: TCP
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

@@ -6,6 +6,7 @@ metadata:
 data:
   RETRIEVER: "chroma"
   LLM_PROVIDER: "ollama-host"
+  # Embedding model — must match the model used during indexing (checked by check_embed_pin)
   EMBED_MODEL: "nomic-embed-text"
   CHROMA_HOST: "chroma"
   CHROMA_PORT: "8000"
@@ -15,9 +16,11 @@ data:
   LLM_MODEL: "llama3.2:3b"
   OLLAMA_URL: "http://host.minikube.internal:11434"
   LOG_LEVEL: "INFO"
+  # Chunk size in tokens — tuned for recall@5; see docs/PIPELINE.md
   CHUNK_SIZE: "400"
   CHUNK_OVERLAP: "50"
-  CORPUS_DIR: "/app/corpus/raw"
+  # Data lake on the rahbar-datalake PVC (Part F1); quarantine/ and archive/ live beneath it
+  CORPUS_DIR: "/datalake/raw"
   INDEXER_DUMMY: "false"
   RELEVANCE_FLOOR: "0.30"
   CACHE_SIMILARITY_THRESHOLD: "0.92"

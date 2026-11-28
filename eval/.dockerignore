@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!*.py
+!requirements.txt
+!golden.jsonl
+!golden_additions_e4.jsonl
+!human_faithfulness_labels.json
+!human_faithfulness_labels_c1_topk3.json
+!results/eval_run_20261123_184859_judge_audit.json

@@ -1,0 +1,9 @@
+{
+  "embed_model": "nomic-embed-text",
+  "sim_threshold": 0.626,
+  "min_coverage": 0.85,
+  "rationale": {
+    "sim_threshold": "Midpoint of the audited Part B module-level means (paraphrase 0.8164, unrelated 0.4357; eval/results/eval_run_20261123_184859_judge_audit.json), fixed before looking at live data and used unchanged for before and after. Checked in eval/results/coverage_calibration_20261125_151659.json: all 28 in-domain queries score >= 0.674, 9/12 out-of-domain queries score <= 0.618; coverage is flat between 0.626 and 0.65 (77.5 percent), so the result is not sensitive to the exact cut. Known limits: one false cover (lq36 exam-hall items -> q05 attendance, 0.662) and nearest-of-N scores sit above the pairwise unrelated mean because the max over 27 questions inflates them.",
+    "min_coverage": "Paper section 4.2.7 example: flag a coverage gap when fewer than 85 percent of live queries reach the similarity threshold."
+  }
+}

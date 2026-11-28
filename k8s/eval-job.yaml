@@ -1,0 +1,78 @@
+# Part F2: the Part B suite as a Kubernetes Job.
+#   kubectl delete job eval -n rahbar --ignore-not-found
+#   kubectl apply -f k8s/eval-job.yaml
+#   kubectl logs -f job/eval -n rahbar
+# Runs eval/run_suite.py (module, component and end-to-end levels, two seeded
+# repetitions), the judge audit, then the C2 gate (eval/check_release_gate.py) with the
+# thresholds from ConfigMap rahbar-release-gate. Results go to the rahbar-artifacts volume
+# (/artifacts/results/k8s/<name>_<UTC stamp>/). The container exits 1 when the gate fails,
+# so with backoffLimit 0 the Job ends in status Failed and no release follows.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eval
+  namespace: rahbar
+  labels:
+    app: eval
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 10800
+  template:
+    metadata:
+      labels:
+        app: eval
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: eval
+          image: rahbar-eval:dev
+          imagePullPolicy: IfNotPresent
+          args: ["suite"]
+          envFrom:
+            - configMapRef:
+                name: rahbar-config        # OLLAMA_URL, EMBED_MODEL
+            - configMapRef:
+                name: rahbar-eval-target   # which API, labels, baseline
+          env:
+            - name: GATE_CONFIG
+              value: /config/release_gate.json
+            - name: RESULTS_ROOT
+              value: /artifacts/results/k8s
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            # F5: measured peak 36m CPU / 40Mi memory
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: gate
+              mountPath: /config
+              readOnly: true
+            - name: artifacts
+              mountPath: /artifacts
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: gate
+          configMap:
+            name: rahbar-release-gate
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: rahbar-artifacts
+        - name: tmp
+          emptyDir: {}

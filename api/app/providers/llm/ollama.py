@@ -31,6 +31,9 @@ def _build_user_prompt(question: str, passages: list[Passage]) -> str:
     return f"Evidence:\n{evidence}\n\nQuestion: {question}"
 
 
+build_user_prompt = _build_user_prompt
+
+
 def _safe_fallback() -> Answer:
     return Answer(
         reasoning="The provider call failed after retries; returning a safe fallback.",

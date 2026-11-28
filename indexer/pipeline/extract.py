@@ -32,13 +32,17 @@ def _extract_pdf(p: Path, source: str, doc_version: str, superseded: bool) -> Do
     import pdfplumber  # type: ignore[import-untyped]
 
     pages: list[Page] = []
-    with pdfplumber.open(str(p)) as pdf:
-        for i, pdf_page in enumerate(pdf.pages, 1):
-            text = pdf_page.extract_text() or ""
-            ocr_needed = len(text.strip()) < 50
-            if ocr_needed:
-                text = _ocr_page(pdf_page)
-            pages.append(Page(source=source, page=i, text=text, ocr=ocr_needed))
+    try:
+        with pdfplumber.open(str(p)) as pdf:
+            for i, pdf_page in enumerate(pdf.pages, 1):
+                text = pdf_page.extract_text() or ""
+                ocr_needed = len(text.strip()) < 50
+                if ocr_needed:
+                    text = _ocr_page(pdf_page)
+                pages.append(Page(source=source, page=i, text=text, ocr=ocr_needed))
+    except Exception:
+        # Failed extraction: return document with empty text to trigger verification failure
+        pages = [Page(source=source, page=1, text="", ocr=False)]
     if not pages:
         pages = [Page(source=source, page=1, text="", ocr=False)]
     return Document(source=source, doc_version=doc_version, superseded=superseded, pages=pages)

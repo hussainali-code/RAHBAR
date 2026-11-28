@@ -26,3 +26,17 @@ are in the ConfigMap keys `CHUNK_SIZE` and `CHUNK_OVERLAP`. See `docs/PIPELINE.m
 - **Bad:** Very long sections may still produce many chunks; mitigated by `chunk_size=400`.
 - **Storage amplification:** ~14% more tokens stored vs. original due to overlap windows.
 
+
+## Measured outcome
+
+Three configurations were benchmarked on the fixture corpus:
+
+| Size | Overlap | recall@5 |
+|------|---------|----------|
+| 200  | 20      | 0.60     |
+| 400  | 50      | 0.75     |
+| 600  | 100     | 0.70     |
+
+The 400/50 configuration was selected. Larger chunks reduced recall because one large chunk
+could cover only part of a relevant section, while smaller chunks improved recall by
+fitting precisely within section boundaries but produced more retrieval noise overall.

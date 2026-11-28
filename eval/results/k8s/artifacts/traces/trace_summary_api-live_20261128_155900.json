@@ -1,0 +1,36 @@
+{
+  "trace_log": "/artifacts/traces/api-live.jsonl",
+  "trace_count": 162,
+  "window": {
+    "start": "0001-01-01T00:00:00+00:00",
+    "end": "2026-11-28T15:59:00.725847+00:00"
+  },
+  "top1_similarity": {
+    "count": 162,
+    "min": 0.49873389999999995,
+    "mean": 0.720741342345679,
+    "p50": 0.72248634,
+    "p95": 0.79366773,
+    "max": 0.81455213,
+    "histogram": {
+      "0.4-0.5": 3,
+      "0.5-0.6": 3,
+      "0.6-0.7": 28,
+      "0.7-0.8": 124,
+      "0.8-0.9": 4
+    }
+  },
+  "abstention_rate": 0.6666666666666666,
+  "cache_hit_rate": 0.0,
+  "injection_attempts_flagged": 0,
+  "injection_trace_ids": [],
+  "guardrail_action_counts": {},
+  "latency_p95_ms": {
+    "cache_lookup": 0.0,
+    "generation": 20597.83545335008,
+    "guardrail": 3.751398249914926,
+    "retrieval": 3208.556449849955,
+    "total": 28371.624077600092
+  },
+  "notes": []
+}

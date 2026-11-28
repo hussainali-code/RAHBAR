@@ -1,4 +1,7 @@
-# Periodic re-index CronJob (use `make index` to trigger manually)
+# Part F2: the CronJob re-runs the same ingestion + verification on a schedule.
+# Re-running on an unchanged data lake embeds 0 chunks (A2), so the schedule is cheap.
+# concurrencyPolicy: Forbid keeps at most one ingestion writer at any time.
+# Trigger now: kubectl create job --from=cronjob/reindex reindex-manual -n rahbar
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -7,12 +10,15 @@ metadata:
   labels:
     app: indexer
 spec:
-  schedule: "0 2 * * 0"  # weekly, Sunday 02:00 UTC
+  schedule: "0 2 * * *"  # daily, 02:00 UTC
   concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
+      parallelism: 1
+      completions: 1
       backoffLimit: 3
       template:
         metadata:
@@ -32,6 +38,9 @@ spec:
               envFrom:
                 - configMapRef:
                     name: rahbar-config
+              env:
+                - name: RESULTS_DIR
+                  value: /artifacts/results/verification
               resources:
                 requests:
                   cpu: "500m"
@@ -48,11 +57,16 @@ spec:
               volumeMounts:
                 - name: tmp
                   mountPath: /tmp
-                - name: corpus
-                  mountPath: /app/corpus/raw
+                - name: datalake
+                  mountPath: /datalake
+                - name: artifacts
+                  mountPath: /artifacts
           volumes:
             - name: tmp
               emptyDir: {}
-            - name: corpus
-              emptyDir:
-                sizeLimit: 512Mi
+            - name: datalake
+              persistentVolumeClaim:
+                claimName: rahbar-datalake
+            - name: artifacts
+              persistentVolumeClaim:
+                claimName: rahbar-artifacts

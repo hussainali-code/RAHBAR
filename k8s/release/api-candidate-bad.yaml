@@ -1,0 +1,19 @@
+# Part F3 negative control: a deliberately BAD candidate, used to show a release that is
+# stopped by the C2 gate and never rolled out. Applied on top of api-candidate.yaml:
+#   kubectl patch deployment api-candidate -n rahbar --patch-file k8s/release/api-candidate-bad.yaml
+# RELEVANCE_FLOOR=0.95 drops almost every retrieved passage, so the candidate abstains on
+# answerable questions (answer rate and recall collapse). Use scripts/k8s/candidate.sh bad|good;
+# plain `kubectl apply` would NOT remove the RELEVANCE_FLOOR env added by this patch.
+metadata:
+  annotations:
+    kubernetes.io/change-cause: "BAD candidate: RELEVANCE_FLOOR=0.95 (negative control)"
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: RELEVANCE_FLOOR
+              value: "0.95"
+            - name: RELEASE_TRACK
+              value: candidate-bad

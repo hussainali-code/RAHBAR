@@ -49,4 +49,13 @@ patches:
     target:
       kind: ConfigMap
       name: rahbar-config
-
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/restartPolicy
+        value: Never
+      - op: replace
+        path: /spec/backoffLimit
+        value: 6
+    target:
+      kind: Job
+      name: index

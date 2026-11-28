@@ -1,0 +1,5 @@
+{
+  "result": "/artifacts/results/k8s/candidate-topk3_20261128_151657/eval_run_20261128_152835_judge_audit.json",
+  "api": "http://api-candidate:8000",
+  "stamp": "20261128_151657"
+}

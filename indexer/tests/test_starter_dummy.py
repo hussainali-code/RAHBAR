@@ -62,6 +62,7 @@ def test_fake_vectors_are_deterministic_unit_vectors() -> None:
 
 def test_discover_reads_fixture_front_matter() -> None:
     fixtures = Path(__file__).resolve().parents[2] / "eval" / "fixtures"
-    found = {p.name: (version, old) for p, version, old in discover(str(fixtures))}
+    # discover() returns (path, version, superseded, metadata) since Part A.
+    found = {p.name: (version, old) for p, version, old, _meta in discover(str(fixtures))}
     assert found["academic-rules-2023.md"] == ("2023", True)
     assert found["academic-rules-2026.md"] == ("2026", False)

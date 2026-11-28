@@ -187,3 +187,16 @@ preparation.
 - **Remedy:** Set `LLM_MODEL=llama3.2:3b` in the ConfigMap (`kubectl edit configmap
   rahbar-config -n rahbar`) and run `kubectl rollout restart deployment/api -n rahbar`.
   Confirm the model is available on the Ollama host with `ollama list`.
+
+---
+
+## Summary table
+
+| Stage | How broken | Symptom | Diagnostic signal | Remedy |
+|-------|-----------|---------|-------------------|--------|
+| A · Extraction | Skip OCR on scanned PDF | Empty chunks, abstention on all questions | Indexer log: "0 chars extracted, skipping OCR" | Enable OCR path in extract.py |
+| B · Chunking | Fixed 100-token chunks | Long definitions split mid-sentence; recall drops | recall@5 drops vs baseline in CI gate | Restore structure-aware chunking |
+| C · Retrieval | top_k=1 | Only one chunk retrieved; citation rate drops | recall@3 ≈ recall@5; both low | Increase top_k |
+| D · Prompt | Remove context instruction | Model answers from training data | Citation validity drops; abstention never triggers | Restore system prompt |
+| E · Source | Remove superseded filter | 2023 policy returned as current | Version-sensitive golden questions fail | Restore where={"superseded": False} filter |
+| F · Generation | Temperature 1.2 | Random, inconsistent answers | Citation validity drops; non-JSON output | Lower temperature; restore JSON mode |
