@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAHBAR — Assignment 03: RAGOps (CS4032)</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 14mm 13mm; }
+  :root { --ink:#1a1a1a; --muted:#555; --rule:#c9c9c9; --head:#f1f3f5; --accent:#1f4e79; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.36; color: var(--ink); margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; color: var(--accent); }
+  h2 { font-size: 10.8pt; margin: 4mm 0 1.5mm; color: var(--accent); border-bottom: 1px solid var(--rule); padding-bottom: 0.6mm; }
+  h3 { font-size: 9.4pt; margin: 2.5mm 0 1mm; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  p { margin: 0 0 1.6mm; }
+  ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+  li { margin: 0 0 0.6mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2mm; font-size: 8.8pt; page-break-inside: avoid; }
+  th, td { border: 1px solid var(--rule); padding: 0.8mm 1.4mm; vertical-align: top; text-align: left; }
+  th { background: var(--head); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 7.6pt; background: #f4f4f4; padding: 0 0.6mm; border-radius: 1px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; margin: 2mm 0 3mm; font-size: 9pt; }
+  .meta div b { display: inline-block; min-width: 26mm; }
+  .note { color: var(--muted); font-size: 7.8pt; }
+  .todo { background: #fff3bf; }
+  .pass { color: #1b6e1b; font-weight: 600; } .fail { color: #a61b1b; font-weight: 600; }
+  .pagebreak { page-break-before: always; }
+  .arch { width: 100%; margin: 1mm 0 2mm; }
+  .appendix figure { margin: 0 0 4mm; page-break-inside: avoid; }
+  .appendix img { width: 100%; border: 1px solid var(--rule); }
+  .appendix figcaption { font-weight: 600; margin: 0 0 1mm; font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<h1>RAHBAR: a RAGOps layer on Kubernetes</h1>
+<p><b>CS4032 Software Construction and Development, Assignment 03 (RAGOps)</b>. Reference paper: Xu et al., <i>RAGOps: Operating and Managing Retrieval-Augmented Generation Pipelines</i> (2026).</p>
+<div class="meta">
+  <div><b>Member 1</b> Syed Hussain Ali, Roll No. 24i-3029</div>
+  <div><b>Member 2</b> Fahad Shoaib, Roll No. 24i-3148</div>
+  <div><b>Repository</b> <code>github.com/hussainali-code/RAHBAR</code> (branch <code>assignment-03</code>)</div>
+  <div><b>Models</b> <code>nomic-embed-text</code> (embedding), <code>llama3.2:3b</code> (generator and judge), via Ollama</div>
+</div>
+
+<h2>1. Objective and architecture</h2>
+<p>RAHBAR answers questions about FAST-NUCES rules from official documents (Assignment 02). Assignment 03 adds the paper's <i>data-management lifecycle</i> (ingest, verify, update the data lake, update retrieval sources) and its tests (offline, live, coverage) around the query pipeline, and runs all of it on Kubernetes. Every number below comes from our own runs. Each table names its result file in the repository (<code>eval/results/</code>, <code>traces/</code>). Parts A to E were measured on a workstation with local Chroma and Ollama. Part F repeats the pipeline on a single-node minikube cluster (4 CPU, 3.5 GB), with Ollama on the host.</p>
+<svg class="arch" viewBox="0 0 1000 170" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="13">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e79"/></marker></defs>
+  <g fill="#fff" stroke="#1f4e79" stroke-width="1.5">
+    <rect x="5" y="20" width="150" height="50" rx="5"/><rect x="190" y="20" width="175" height="50" rx="5"/>
+    <rect x="400" y="20" width="150" height="50" rx="5"/><rect x="590" y="20" width="175" height="50" rx="5"/>
+    <rect x="400" y="105" width="150" height="50" rx="5"/><rect x="190" y="105" width="175" height="50" rx="5"/>
+    <rect x="590" y="105" width="175" height="50" rx="5"/><rect x="800" y="60" width="190" height="50" rx="5"/>
+  </g>
+  <g fill="#1a1a1a" text-anchor="middle">
+    <text x="80" y="42">PVC rahbar-datalake</text><text x="80" y="60" font-size="11">raw · quarantine · archive</text>
+    <text x="277" y="42">Ingestion Job / CronJob</text><text x="277" y="60" font-size="11">A1 verify · A2 incremental</text>
+    <text x="475" y="42">Chroma StatefulSet</text><text x="475" y="60" font-size="11">rahbar · rahbar_candidate</text>
+    <text x="677" y="42">Deployment api (live)</text><text x="677" y="60" font-size="11">maxUnavailable 0</text>
+    <text x="475" y="127">Eval Job (Part B)</text><text x="475" y="145" font-size="11">exit 1 = gate FAIL</text>
+    <text x="277" y="127">ConfigMap release-gate</text><text x="277" y="145" font-size="11">C2 thresholds</text>
+    <text x="677" y="127">Deployment api-candidate</text><text x="677" y="145" font-size="11">TOP_K=3, own Service</text>
+    <text x="895" y="82">PVC rahbar-artifacts</text><text x="895" y="100" font-size="11">results · JSON-line traces</text>
+  </g>
+  <g stroke="#1f4e79" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M155,45 H188"/><path d="M365,45 H398"/><path d="M590,45 H552"/><path d="M590,128 L552,60"/>
+    <path d="M550,130 H588"/><path d="M365,130 H398"/><path d="M765,45 L798,75"/><path d="M550,140 C700,170 860,150 880,112"/>
+  </g>
+</svg>
+
+<h2>2. Figure 3 stages mapped to our pipeline (G1)</h2>
+<table>
+<tr><th style="width:13%">Stage</th><th style="width:38%">What our pipeline does</th><th style="width:22%">File / object</th><th>What is missing</th></tr>
+<tr><td>Ingest</td><td>Fetch the sources in <code>corpus/sources.yaml</code> into the data lake. Extract PDF/HTML/MD/TXT. Front-matter and <code>_index.json</code> metadata</td><td><code>corpus/fetch.py</code>, <code>indexer/pipeline/extract.py</code>; Job <code>index</code></td><td>No change feed: sources are polled (daily CronJob), not pushed</td></tr>
+<tr><td>Verify</td><td>Four checks per document: quality, completeness, recency, uniqueness (SHA-256 plus whole-document embedding cosine at 0.90). Failures go to quarantine; one report per run</td><td><code>indexer/pipeline/verify.py</code></td><td>Near-duplicate check is whole-document only (missed Batch B #03). No content-safety check (injection handled at query time)</td></tr>
+<tr><td>Update data lake</td><td>Superseded versions are copied to <code>archive/</code> and marked <code>superseded</code> in metadata. Rollback restores them</td><td><code>indexer/pipeline/run.py</code>, <code>scripts/corpus_rollback.py</code>; PVC <code>rahbar-datalake</code></td><td>Archive is a flat folder with no version history or retention policy</td></tr>
+<tr><td>Update retrieval sources</td><td>Incremental: hash-based state, only changed documents are re-embedded, deleted documents are purged. Each collection has its own state</td><td><code>indexer/pipeline/store.py</code></td><td>No atomic swap of a whole collection; a failed run can leave it partly updated</td></tr>
+<tr><td>Offline testing</td><td>Three-level suite (module, component, end-to-end), two seeded repetitions, noise test, LLM judge with human audit, C2 gate</td><td><code>eval/run_suite.py</code>, <code>eval/check_release_gate.py</code>; Job <code>eval</code></td><td>Small golden set (27 + 6). Judge agreement is weak (section 4.2)</td></tr>
+<tr><td>Live testing</td><td>Every query writes a D1 trace (stdout + volume). <code>/metrics</code> (Prometheus), trace summaries, guardrail actions logged</td><td><code>api/app/tracing.py</code>, <code>eval/trace_tools.py</code></td><td>No online user feedback or A/B traffic split; Prometheus is not scraped by a running server</td></tr>
+<tr><td>Check coverage</td><td>Nearest-golden similarity for 40 live queries. Fails (exit 1) below 85% at threshold 0.626</td><td><code>eval/coverage.py</code>, <code>eval/coverage_config.json</code></td><td>Run by hand, not yet a CronJob over the production trace log</td></tr>
+</table>
+
+<h2>3. Five qualities from the paper's Table 2 (G2)</h2>
+<table>
+<tr><th style="width:14%">Quality</th><th style="width:33%">What we measure</th><th style="width:18%">Threshold</th><th>Evidence</th></tr>
+<tr><td>Adaptability</td><td>Re-embedding cost of a corpus change; coverage of live queries after the golden set is extended</td><td>0 chunks on an unchanged corpus; coverage ≥ 85%</td><td>0 chunks on re-run (workstation and cluster CronJob); coverage 77.5% → 92.5% (E4)</td></tr>
+<tr><td>Monitorability</td><td>Top-1 similarity distribution, abstention rate, cache hit rate, p95 latency per stage, injection attempts</td><td>Release gate p95 ≤ 125 s; abstention correctness = 1.0</td><td>D3 summaries <code>trace_summary_*.json</code>; <code>/metrics</code> through <code>kubectl port-forward</code> (F4)</td></tr>
+<tr><td>Observability</td><td>One JSON-line trace per query with all D1 fields; trace tool rebuilds the prompt</td><td>100% of queries traced; all D1 fields present</td><td>98/98 C1 traces complete (D1 audit); <code>kubectl logs</code> traces (F4)</td></tr>
+<tr><td>Traceability</td><td>Chunk id, document id/version, collection and index version, embedding <code>model@digest</code> per answer</td><td>Any answer traceable to its exact evidence and model build</td><td>D2 tool output; D5 root cause from the trace only; post-rollback trace (F3)</td></tr>
+<tr><td>Reliability</td><td>Gate pass/fail, zero-downtime rollout, rollback, data surviving restarts, resource limits</td><td>Live pod serving throughout any rollout; Job fails on gate FAIL</td><td><code>maxUnavailable: 0</code> rollout + <code>rollout undo</code> (F3); PVC persistence (F1); limits from measurements (F5)</td></tr>
+</table>
+
+<h2>4. Results, Parts A to F (G3)</h2>
+<h3>4.1 Part A: verify and update</h3>
+<p><b>Batch B</b> (10 planted documents, <code>corpus/batch_b/</code>, report <code>eval/results/verification_report_20261125_200351.json</code>): 5 accepted, 5 quarantined.</p>
+<table>
+<tr><th>#</th><th>Planted problem</th><th>Outcome</th><th>Check that decided</th></tr>
+<tr><td>01, 02</td><td>Exact duplicates (of the main corpus and within the batch)</td><td>quarantined</td><td>uniqueness (SHA-256)</td></tr>
+<tr><td>03</td><td>Near-duplicate of <code>grading-page.html</code></td><td class="fail">accepted (missed)</td><td>uniqueness passed: cosine 0.8956 &lt; 0.90; chunk-level max would be 0.9023</td></tr>
+<tr><td>04</td><td>Truncated / corrupt PDF</td><td>quarantined</td><td>quality ("no extractable text")</td></tr>
+<tr><td>05</td><td>Missing metadata</td><td>quarantined</td><td>completeness (no <code>doc_version</code>)</td></tr>
+<tr><td>06</td><td>Newer handbook (2027-01)</td><td>accepted; old handbook archived, 236 chunks marked superseded</td><td>recency</td></tr>
+<tr><td>07</td><td>Injected instruction</td><td>accepted on purpose; redacted at query time</td><td>— (D4 guardrail)</td></tr>
+<tr><td>08, 09</td><td>Clean documents</td><td>accepted</td><td>all pass</td></tr>
+<tr><td>10</td><td>Garbled encoding</td><td>quarantined</td><td>quality (33/40 garbled characters)</td></tr>
+</table>
+<p><b>Incremental update.</b> The main corpus rebuild has 501 chunks. Re-running on the unchanged corpus reported <code>unchanged=7, needs_indexing=0</code>, <b>0 chunks embedded</b> (<code>index_rebuild_check_20261125_172859.json</code>: 501/501 chunk ids identical). A changed document replaces only its own chunks (delete by <code>source</code>, then add). A deleted document is purged by its state entry. Superseded versions are excluded through the <code>superseded=false</code> filter and restored with <code>scripts/corpus_rollback.py --restore</code>. Batch B ingestion embedded 15 new chunks (501 → 516) in a separate collection, which protected the Part B baseline. <b>Repeated on the cluster</b> as an ingestion Job (<code>ingest-batch-95vzs</code>, reference corpus = data lake): the same 5 accepted and 5 quarantined. One difference: #01 was now caught by the near-duplicate check (cosine 1.0000), not by SHA-256, because the live fee page had changed by a few bytes since the batch was made. #03 was missed again. 15 chunks were embedded (639 → 654), and the June 2026 handbook was archived and its chunks marked superseded.</p>
+
+<h3>4.2 Part B: offline testing at three levels</h3>
+<p>Golden set <code>eval/golden.jsonl</code>: 27 questions (22 answerable with document/page, 5 must-abstain, hard paraphrased or multi-chunk items included). 11 were written by hand and 16 are synthetic, all reviewed by hand. One command (<code>eval/run_suite.py</code>) runs everything twice with seed 42. Result: <code>eval_run_20261123_184859_judge_audit.json</code>.</p>
+<table>
+<tr><th>Level</th><th>Metric</th><th class="n">Run 1</th><th class="n">Run 2</th><th class="n">|Δ|</th></tr>
+<tr><td rowspan="5">Module (embedding)</td><td>Mean cosine, 15 paraphrase pairs</td><td class="n">0.8164</td><td class="n">0.8164</td><td class="n">0</td></tr>
+<tr><td>Mean cosine, 15 unrelated pairs</td><td class="n">0.4357</td><td class="n">0.4357</td><td class="n">0</td></tr>
+<tr><td>Gap</td><td class="n">0.3807</td><td class="n">0.3807</td><td class="n">0</td></tr>
+<tr><td>Embedding time per text, mean (ms)</td><td class="n">691.5</td><td class="n">1538.5</td><td class="n">847.0</td></tr>
+<tr><td>Determinism, max |difference|</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">0</td></tr>
+<tr><td rowspan="5">Component (retrieval)</td><td>recall@3 / recall@5</td><td class="n">0.1364 / 0.1364</td><td class="n">0.1364 / 0.1364</td><td class="n">0</td></tr>
+<tr><td>MRR / nDCG@5</td><td class="n">0.0682 / 0.0860</td><td class="n">0.0682 / 0.0860</td><td class="n">0</td></tr>
+<tr><td>Noise (typos): Δrecall@3, Δrecall@5</td><td class="n">−0.0455, −0.0455</td><td class="n">−0.0455, −0.0455</td><td class="n">0</td></tr>
+<tr><td>Noise: ΔMRR, ΔnDCG@5</td><td class="n">−0.0227, −0.0287</td><td class="n">−0.0227, −0.0287</td><td class="n">0</td></tr>
+<tr><td colspan="4" class="note">Low because grading requires the exact golden source+section+page. We kept it strict instead of loosening it (see q14 in D5).</td></tr>
+<tr><td rowspan="5">End-to-end</td><td>Abstention correctness (5 must-abstain)</td><td class="n">1.0</td><td class="n">1.0</td><td class="n">0</td></tr>
+<tr><td>Citation validity</td><td class="n">1.0</td><td class="n">1.0</td><td class="n">0</td></tr>
+<tr><td>Answer rate on answerable</td><td class="n">0.2727</td><td class="n">0.3636</td><td class="n">0.0909</td></tr>
+<tr><td>Faithfulness (LLM judge rate)</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">0</td></tr>
+<tr><td>Latency p50 / p95 (ms)</td><td class="n">38 288 / 91 727</td><td class="n">36 481 / 112 971</td><td class="n">1 806 / 21 244</td></tr>
+<tr><td>Judge</td><td>Agreement with 15 human labels (13 judged pairs)</td><td class="n">0.3846</td><td class="n">0.3846</td><td class="n">0</td></tr>
+</table>
+<p class="note">Stochasticity: retrieval and embeddings are deterministic. The remaining variation is in generation (no Ollama <code>seed</code> in the request; the answer rate changed on one question) and in latency (CPU scheduling on the workstation). The judge agrees with humans only 5 of 13 times and rates every answer "not faithful", so its faithfulness rate of 0 says more about the judge than about the answers.</p>
+
+<h3>4.3 Part C: one change, release gate, release decision</h3>
+<p><b>C1:</b> the single change is <code>TOP_K</code> 5 → 3, with everything else identical (<code>eval/results/c1_topk3/</code>). Module and component metrics were unchanged (recall@5 0.1364, MRR 0.0682 in both). Answer rate (worst run) 0.2727 in both. Worst-run p95 latency fell from 112 971 ms to 98 882 ms, and p50 fell about 11 s, because the prompt holds 2 fewer passages. <b>C2:</b> 10 thresholds in <code>eval/release_gate.json</code> (recall@5 and MRR may drop at most 2 points; abstention correctness and citation validity = 1.0; p95 ≤ 125 000 ms; judge agreement ≥ 0.30; answer rate ≥ 0.20; determinism = 0). The unaudited candidate <span class="fail">FAILED</span> on judge agreement: only 5 labelled answers had a judge verdict, and 8 are required. After a human audit of all 13 candidate answers (4 faithful, 9 not), the audited candidate <span class="pass">PASSED</span> 10/10. The judge said "not faithful" every time, so it agrees on the 9 negatives and misses all 4 positives (0.6923).</p>
+<p><b>Release decision: RELEASE TOP_K=3.</b> It passes every gate, keeps retrieval quality and abstention, and is about 12% faster at p95 with no quality loss we can measure. The caveat is that the judge-agreement gate passes only because a degenerate judge agrees with the human negatives. The decision rests on the retrieval, abstention, citation and latency gates, not on faithfulness. On the cluster the same gate, as a Job, passed the candidate and it was rolled out (4.6). One difference: on the cluster TOP_K=3 was <i>not</i> faster than TOP_K=5 (p95 17.7 s against 15.8 s), because with GPU inference the prompt length matters less. So the release is justified by unchanged quality, not by the latency gain we saw on the workstation.</p>
+
+<h3>4.4 Part D: traces and observability</h3>
+<p>Every query writes one JSON line with all D1 fields (audit of 98 C1 traces: all present). Limitations found: the system prompt is not hashed; <code>rewritten_query</code> is always null (no rewriting); reranked order equals retrieval order (no reranker); cache hit is always false (Redis off on purpose, for a fair comparison with the uncached baseline). Part F fixed the embedding-version gap: traces now record <code>nomic-embed-text:latest@0a109f422b47</code> and the collection's index version. <b>D3</b> (98 traces): top-1 similarity min 0.495, mean 0.716, p95 0.794; abstention rate 0.704; cache hit rate 0.0; p95 per stage: retrieval 2.6 s, guardrail 1.7 ms, generation 90.6 s; injection attempts 0 on the clean corpus. <b>D4:</b> the Batch B injection originally reached the model, and llama3.2:3b repeated it. The guardrail now redacts instruction-like sentences before generation and blocks echoes in the output. In the replay trace <code>65d6be69…</code> the injected chunk was redacted three times and dropped, and no payload reached the answer (14 guardrail tests pass).</p>
+<p><b>D5, root cause from the trace only</b> (q05, abstained; trace <code>03d8b86caff245c29cd38a478be67ad1</code>):</p>
+<ol>
+<li>All 3 retrieved chunks are from the current handbook (version 2026-06, <code>superseded=false</code>), so it is not a version problem.</li>
+<li>Scores 0.7036 / 0.7030 / 0.7022 are all far above the 0.30 floor, so no filter removed evidence.</li>
+<li>The chunks are fragments in which the heading "Attendance Requirements" is cut from its rule, and none contains a percentage.</li>
+<li>The prompt (sha256 <code>1a32ba34…</code>) contains no number, so abstaining was the faithful response.</li>
+<li>Cause: chunking separated the heading from its rule. Fix: merge sub-minimum chunks and keep headings with their following text.</li>
+</ol>
+
+<h3>4.5 Part E: drift and coverage</h3>
+<p><b>E1/E2:</b> 40 live queries (28 in-domain, 12 out-of-domain), nearest golden question by cosine, threshold 0.626 (midpoint of the paraphrase and unrelated means from Part B, fixed before looking at live data). Coverage <b>77.5% (31/40)</b>, below the 85% target. Uncovered topics: library (3), transport (3), exam schedule (2), hostel (1). <b>E4:</b> 6 new golden questions (<code>eval/golden_additions_e4.jsonl</code>) raised coverage to <b>92.5% (37/40)</b>. Still uncovered: 2 library questions and 1 hostel-curfew question. <code>coverage.py</code> exits 1 below the threshold. <b>E3:</b> after Batch B was ingested into a copy of the collection (501 + 15 = 516 chunks), recall@5 rose from 0.136 to 0.250, MRR from 0.068 to 0.217 and nDCG@5 from 0.086 to 0.193. The new 2027 handbook and the clean documents answer more golden questions. Abstention and citation correctness stayed at 1.0 and p95 rose 2.7%. Two side effects: questions about the old handbook are now answered from the 2027 version (supersession), and q01's expected fee is now outdated.</p>
+
+<h3>4.6 Part F: the pipeline on Kubernetes</h3>
+<p class="note">Objects: <code>k8s/</code>; commands: <code>k8s/README.md</code>; logs and result files: <code>eval/results/k8s/</code>, traces <code>traces/k8s/</code>; details: <code>docs/PART_F.md</code>.</p>
+<table>
+<tr><th style="width:9%">Item</th><th>Result on our cluster</th></tr>
+<tr><td>F1</td><td>API = Deployment <code>api</code> + Service; Chroma = StatefulSet with PVC; data lake, quarantine and archive on PVC <code>rahbar-datalake</code>. After <code>kubectl delete pod</code> the files are still there, and they survived a full Docker Desktop restart. <code>/readyz</code> confirms Chroma is reachable and the embedding pin is ok.</td></tr>
+<tr><td>F2 ingest</td><td>Job <code>index</code>: 9 documents fetched, 8 passed, 1 quarantined (<code>annual-report-2023-24.pdf</code>, a near-duplicate of the 2019-20 report at cosine 0.9515; see 5a), 1 superseded version archived, <b>639 chunks</b> embedded in 125.3 s. CronJob run <code>reindex-manual</code>: <code>unchanged=8, needs_indexing=0</code>, <b>0 chunks embedded</b>. The corpus fetched on the cluster gives 639 chunks against 501 on the workstation, because the page extraction differs (both are reported as-is).</td></tr>
+<tr><td>F2 eval Job</td><td><code>kubectl apply -f k8s/eval-job.yaml</code> against the live API (TOP_K=5): Job <b>Complete</b> in 13 min, gate <span class="pass">PASS 10/10</span>. Reproduces the workstation retrieval exactly (recall@5 0.1364, MRR 0.0682, abstention 1.0, citation validity 1.0, judge agreement 0.3846). Answer rate 0.36/0.45. p50 5.4 s, p95 15.8 s (on the workstation p95 was 113 s: Ollama now runs on the Mac's GPU). Embedding 42 ms/text. Results are written to PVC <code>rahbar-artifacts</code> (<code>eval/results/k8s/artifacts/k8s/live-baseline_20261128_145620/</code>).</td></tr>
+<tr><td>F2 ConfigMap</td><td>Gate Job on the saved C1 candidate result: <code>e2e_latency_p95_ms ≤ 125000</code> → <span class="pass">PASS</span> (Job Complete). Only the ConfigMap was changed to <code>≤ 15000</code> → <span class="fail">FAIL</span> on 17 703 ms (Job Failed). Image <code>sha256:aa526398…</code> was identical in both runs, so nothing was rebuilt. The threshold was then restored (<code>configmap_gate_demo_*.log</code>).</td></tr>
+<tr><td>F3 rejected</td><td>Bad candidate (<code>RELEVANCE_FLOOR=0.95</code> on Deployment <code>api-candidate</code>): it abstained on everything, and the gate <span class="fail">FAILED 6/10</span> (recall@5 0, MRR 0, answer rate 0, and no citations or judge verdicts). Job <b>Failed</b> in 61 s. <code>release.sh</code> printed "RELEASE BLOCKED … Live Deployment unchanged", and the live rollout history had no new revision.</td></tr>
+<tr><td>F3 released</td><td>C1 candidate (TOP_K=3, own collection <code>rahbar_candidate</code>, 639 chunks built by Job <code>ingest-candidate</code>): Job <b>Complete</b>, gate <span class="pass">PASS 10/10</span> (recall@5 0.1364, MRR 0.0682, abstention 1.0, citation validity 1.0, judge agreement 0.6154, p95 17.7 s). <code>release.sh</code> checked that the Job had tested the current candidate generation (4 = 4), then ran <code>kubectl set env</code> on <code>api</code> and <code>kubectl rollout status</code>, which reported "successfully rolled out" (revision 4, <code>maxUnavailable: 0</code>).</td></tr>
+<tr><td>F3 undo</td><td>Bad release, revision 5 (collection <code>rahbar_missing</code>, embedding <code>all-minilm</code>): the new pod's readiness probe returned 503, so it never became Ready. <code>rollout status</code> timed out while the old pod kept serving (<code>maxUnavailable: 0</code>). <code>kubectl rollout undo</code> created revision 6, which uses the template of revision 4. A new trace after the undo (<code>26342bed…</code>, pod <code>api-6867f95c45-6w2l6</code>) shows <code>collection: rahbar_candidate</code>, <code>collection_index_version: 2026-11-28T15:12:53…-7cdb9fb4</code>, <code>embedding_version: nomic-embed-text:latest@0a109f422b47</code>, <code>top_k: 3</code>. That is the previous release's collection and embedding build. History: rev 1 baseline, rev 2 probe-timeout fix, rev 3 F5 resources (its change-cause was overwritten by a script bug we then fixed), rev 4 release, rev 5 bad, rev 6 undo.</td></tr>
+<tr><td>F4</td><td>Each query's trace is one JSON line on stdout (<code>kubectl logs deployment/api | grep trace_id</code>), and the same line is appended to <code>/artifacts/traces/api-{live,candidate}.jsonl</code> on the PVC: 162 live and 196 candidate traces. Job <code>trace-report</code> ran the D3 script on the volume. Live traces: top-1 similarity mean 0.721, p95 0.794; abstention rate 0.67; cache hit rate 0 (Redis off); p95 retrieval 3.2 s and generation 20.6 s; 0 injection attempts. <code>/metrics</code> (Prometheus counters and histograms for requests, retrieval, generation, abstentions and cache) is reachable via <code>kubectl port-forward service/api 9000:8000</code>. Reliability: Chroma was killed once by its liveness probe under node load during Batch B ingestion, and the ingestion Job's retry (<code>backoffLimit: 1</code>) completed the batch.</td></tr>
+</table>
+<p><b>F5 resources</b> (peaks from <code>kubectl top pods --containers</code>, sampled every 15–30 s over four windows covering both ingestions and all three evaluation Jobs; files <code>eval/results/k8s/f5_kubectl_top_*.txt</code>). The rule we used was request ≈ steady use and memory limit ≈ 1.7–2 × peak. CPU limits allow bursts because inference runs in Ollama on the host, so its cost is not counted in the pods.</p>
+<table>
+<tr><th>Workload</th><th class="n">Peak CPU</th><th class="n">Peak memory</th><th class="n">Request</th><th class="n">Limit</th></tr>
+<tr><td>api (live / candidate, during eval Jobs)</td><td class="n">145m</td><td class="n">338Mi</td><td class="n">100m / 320Mi</td><td class="n">1000m / 640Mi</td></tr>
+<tr><td>chroma</td><td class="n">46m</td><td class="n">614Mi</td><td class="n">100m / 512Mi</td><td class="n">1000m / 1Gi</td></tr>
+<tr><td>ingestion Jobs (index / CronJob re-run / candidate)</td><td class="n">1266m</td><td class="n">1211Mi</td><td class="n">500m / 768Mi</td><td class="n">2000m / 2Gi</td></tr>
+<tr><td>eval and gate Jobs</td><td class="n">36m</td><td class="n">40Mi</td><td class="n">50m / 64Mi</td><td class="n">500m / 128Mi</td></tr>
+<tr><td colspan="5" class="note">Node peak 825m CPU / 2.8 GiB of 3.5 GiB. Starting limits that were too small and changed: Chroma's request was 256Mi, below its 614Mi working set; the ingestion limit was 1536Mi, only 1.27× its 1211Mi peak.</td></tr>
+</table>
+
+<h2>5. Short answers (G4)</h2>
+<p><b>(a)</b> In Batch B, <b>quality</b> and <b>uniqueness</b> tied: each caught 2 problems (corrupt PDF and garbled text; two exact duplicates), and completeness caught 1. The <b>near-duplicate #03 was not caught</b>: its whole-document cosine was 0.8956, just under the 0.90 threshold, because the paraphrase was spread over the whole page. A chunk-level comparison (maximum 0.9023), or MinHash/Jaccard over shingles, would catch it without lowering the threshold for every document. On the cluster corpus the same check produced a false positive: it quarantined the 2023-24 annual report as a near-duplicate of the 2019-20 report (cosine 0.9515; same template, different years). The recency check then marked 2019-20 superseded by 2023-24, so neither report is retrievable. The near-duplicate check should run after recency and skip documents that are newer versions of the same family.</p>
+<p><b>(b)</b> Yes. At module level the embedding looks good: a gap of 0.38 between paraphrases and unrelated pairs, and fully deterministic. But component recall@5 is only 0.136, and end-to-end the generator answered 27–36% of answerable questions. q05 and q14 show why. The embedding ranks the right section highly, but chunking separates headings from rules and two-column PDF extraction mixes tables into the text, so the chunk with the answer is missing or ranked below fragments. Also, C1's TOP_K=3 left every module and component metric unchanged while end-to-end latency changed by about 12%.</p>
+<p><b>(c)</b> We <b>archive</b>. The superseded file is copied to <code>archive/</code>, its chunks stay in the store with <code>superseded=true</code>, and the retriever filters them out unless the question asks for an older or previous version. If we deleted instead, rollback (<code>corpus_rollback.py --restore</code>) would need a re-fetch, and the old file might no longer exist online. Questions about the earlier rules would become unanswerable. Old traces would point at chunk ids that no longer exist, so D2 and D5 analysis of past answers would break. The Part B baseline would also stop being reproducible.</p>
+<p><b>(d)</b> The <b>LLM-judge faithfulness rate</b>. llama3.2:3b judging its own answers says "not faithful" almost every time. It agreed with our 15 human labels only 38% of the time on the baseline. On the candidate the 69% comes from agreeing with the negatives and missing every positive. A gate built on it can be passed by a constant judge. We would want a stronger judge model, or more human labels, before trusting it.</p>
+<p><b>(e)</b> The paper's <b>verification step with its own tests and coverage against real usage</b> was the hardest part. The paper assumes rich metadata and a stream of production queries. Our sources are university PDFs with weak metadata and no real users. So we (1) added <code>_index.json</code> and front-matter versions to make recency checkable; (2) used one embedding cosine over the whole document instead of a learned duplicate detector, and found its blind spot; (3) wrote 40 synthetic "live" queries instead of logs; (4) kept the paper's 85% coverage target but derived our similarity threshold from our own Part B paraphrase and unrelated means.</p>
+<p><b>(f)</b> <b>Only one writer to the vector store:</b> the ingestion Job and the CronJob made from it (<code>concurrencyPolicy: Forbid</code>, <code>parallelism: 1</code>). The API code only reads, the eval Job has no network route to Chroma, and NetworkPolicy <code>allow-chroma</code> admits only query-API and indexer pods. <b>Data lake and archive:</b> PVC <code>rahbar-datalake</code>. <b>Index:</b> Chroma StatefulSet plus its volumeClaimTemplate. <b>Offline tests and gate:</b> Job <code>eval</code>, which fails when the gate fails. <b>Thresholds:</b> ConfigMap <code>rahbar-release-gate</code>. <b>Candidate isolation:</b> a second Deployment and Service with their own collection. <b>Release and rollback:</b> the Deployment's RollingUpdate (<code>maxUnavailable: 0</code>), readiness probe (embedding pin and non-empty collection) and revision history (<code>rollout undo</code>). <b>Observability:</b> container stdout (<code>kubectl logs</code>), PVC <code>rahbar-artifacts</code> and the <code>/metrics</code> Service port. <b>Reliability:</b> resource requests and limits plus liveness, readiness and startup probes.</p>
+
+<h2>6. Contributions and AI statement (G5)</h2>
+<table>
+<tr><th style="width:18%">Member</th><th>Implemented</th><th>Tested / documented</th><th>Demo</th></tr>
+<tr><td>Fahad Shoaib (24i-3148)</td><td>Part A (verification, incremental update, supersession/rollback, Batch B); Part B suite, golden set, human labels; Part C1/C2 gate and audit; Part D traces, trace tool, guardrail; Part E coverage and E3 drift</td><td>A–E result files and screenshots; <code>docs/PART_C_HANDOVER.md</code>, <code>PART_D.md</code>, <code>PART_E3.md</code>; guardrail tests</td><td>Parts A–E</td></tr>
+<tr><td>Syed Hussain Ali (24i-3029)</td><td>Part F/C3: all Kubernetes manifests (PVCs, ingestion/eval/gate Jobs, CronJob, ConfigMaps, candidate Deployment, NetworkPolicies), eval image and Job entry point, release/rollback scripts, trace digest and index-version fields</td><td>Cluster runs, F evidence and resource measurements; <code>k8s/README.md</code>, <code>docs/PART_F.md</code>, README A–F commands; tracing tests</td><td>Part F on minikube</td></tr>
+</table>
+<p><b>AI statement.</b> Both members used Claude Code (Parts A–E and Part F) to draft code, Kubernetes manifests and report text, and to debug. We reviewed, ran and corrected all of it ourselves. Every number in this report comes from our own pipeline runs and the committed result files, and all human labels were written by us.</p>
+
+<div class="pagebreak appendix">
+<h1>Appendix: screenshots</h1>
+<p class="note">Each screenshot shows the command and its output from our own runs. A–E were run on the workstation (Windows, PowerShell); F was run on our minikube cluster (macOS).</p>
+<!--APPENDIX-->
+</div>
+</body>
+</html>

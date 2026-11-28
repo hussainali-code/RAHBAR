@@ -61,52 +61,70 @@ marked *pending*.
 against the baseline measured on the cluster in step 4 instead, run
 `GATE_BASELINE=<path on /artifacts> scripts/k8s/eval.sh candidate`. Report which one was used.
 
-## 4. Results (fill in from the cluster run only)
+## 4. Results from our cluster run (2026-11-28, minikube 4 CPU / 3.5 GB, Ollama on host)
 
-### 4.1 F1 / F2 ingestion on the cluster: *pending*
+Every value below is from the files under `eval/results/k8s/` (copied from the PVCs with
+`scripts/k8s/collect_evidence.sh`) and `traces/k8s/`. Screenshots are in `docs/evidence/a3/`.
 
-| Item | Value | Source file |
+### 4.1 F1 / F2 ingestion
+
+| Item | Value | Source |
 |---|---|---|
-| Documents fetched / accepted / quarantined | pending | `eval/results/k8s/artifacts/verification/` |
-| Chunks embedded, first run | pending | `kubectl logs job/index` |
-| Chunks embedded, unchanged re-run (CronJob) | pending (expected 0) | `kubectl logs job/reindex-manual` |
-| Files still on the PVC after `kubectl delete pod` | pending | `datalake_tree_*.txt` |
+| Job `index`: fetched / accepted / quarantined | 9 / 8 / 1 (`annual-report-2023-24.pdf`, near-duplicate of 2019-20 at cosine 0.9515) | `artifacts/verification/verification_report_20261128_133329.json` |
+| Superseded version archived | `annual-report-2019-20.pdf` → `/datalake/raw/archive/` | same |
+| Chunks embedded, first run | 639 in 125.3 s | `kubectl logs job/index` (screenshot F2-a) |
+| CronJob run `reindex-manual` on the unchanged data lake | `unchanged=8, needs_indexing=0`, **0 chunks embedded** | screenshot F2-b |
+| Files on PVC after `kubectl delete pod` (and after a Docker Desktop restart) | all present | `f1_pvc_persistence_*.txt` |
+| Batch B via `ingest-batch` Job | 5 accepted / 5 quarantined; #01 caught by near-duplicate (cosine 1.0) because the live page changed; #03 missed (as on the workstation); 15 chunks, 639 → 654 | `artifacts/verification/verification_report_20261128_155134.json` |
 
-### 4.2 F2 eval Job and gate: *pending*
+### 4.2 F2 eval Job and gate (baseline = audited Part B result)
 
-| Run | Target | Gate | Job status | Failing gates | File |
+| Run | Target | Gate | Job | Notes | Folder |
 |---|---|---|---|---|---|
-| live baseline | `api` (TOP_K=5) | pending | pending | | |
-| bad candidate | `api-candidate` + RELEVANCE_FLOOR=0.95 | pending | pending | | |
-| C1 candidate | `api-candidate` (TOP_K=3) | pending | pending | | |
-| ConfigMap edit (which threshold, old → new) | re-gate of the C1 result | pending → pending | | | |
+| live baseline | `api` TOP_K=5 | PASS 10/10 | Complete, 13 min | recall@5 0.1364, MRR 0.0682, abstention 1.0, p50 5.4 s, p95 15.8 s | `artifacts/k8s/live-baseline_20261128_145620/` |
+| bad candidate | `api-candidate` + RELEVANCE_FLOOR=0.95 | FAIL 6/10 | Failed, 61 s | recall 0, MRR 0, answer rate 0, citations / judge missing | `artifacts/k8s/candidate-bad_20261128_151400/` |
+| C1 candidate | `api-candidate` TOP_K=3, `rahbar_candidate` | PASS 10/10 | Complete, 12 min | recall@5 0.1364, judge agreement 0.6154, p95 17.7 s | `artifacts/k8s/candidate-topk3_20261128_151657/` |
+| ConfigMap edit | re-gate C1 result | PASS → FAIL | Complete → Failed | `e2e_latency_p95_ms` 125000 → 15000; same image `sha256:aa526398…`; restored | `configmap_gate_demo_20261128_153308.log` |
 
-### 4.3 F3 release: *pending*
+### 4.3 F3 release
 
-`kubectl rollout history deployment/api` after the whole sequence (revision, change-cause):
-pending.
+`kubectl rollout history deployment/api`: 1 baseline, 2 probe-timeout fix, 3 F5 resources
+(change-cause overwritten by the old annotate-before-change order in `release.sh`, now fixed),
+4 release C1 candidate (gate PASS), 5 BAD release (`rahbar_missing`, `all-minilm`), 6 = undo to 4.
+The bad pod stayed 0/1 (readiness 503), while the old pod served throughout.
 
-Post-undo trace: `trace_id`, `collection`, `embedding_version`, `collection_index_version`,
-`release_track`: pending.
+Post-undo trace `26342bed78dc4ecfb4c119c952679cb7`: `collection=rahbar_candidate`,
+`collection_index_version=2026-11-28T15:12:53.481921+00:00-7cdb9fb4`,
+`embedding_version=nomic-embed-text:latest@0a109f422b47`, `top_k=3`, `release_track=live`.
 
-### 4.4 F4: *pending*
+### 4.4 F4
 
-Trace lines in `kubectl logs`, trace file line counts on the volume, and `/metrics` sample:
-pending.
+162 live + 196 candidate JSON-line traces on the volume (`traces/k8s/`). Trace-report Job
+summaries: `artifacts/traces/trace_summary_api-*.json` (live: top-1 mean 0.721 / p95 0.794,
+abstention 0.67, cache hit 0, p95 retrieval 3.2 s / generation 20.6 s, 0 injection attempts).
+`/metrics` via `kubectl port-forward` (screenshot F4-b).
 
-### 4.5 F5 resources: *pending measurement*
+### 4.5 F5 resources
 
-| Workload | Peak CPU | Peak memory | Request set | Limit set |
+| Workload | Peak CPU | Peak memory | Request | Limit |
 |---|---|---|---|---|
-| api | pending | pending | 100m / 192Mi | 1000m / 512Mi |
-| chroma | pending | pending | 100m / 256Mi | 1000m / 1Gi |
-| ingestion Job | pending | pending | 250m / 384Mi | 2000m / 1536Mi |
-| eval Job | pending | pending | 100m / 128Mi | 500m / 256Mi |
+| api (live/candidate) | 145m | 338Mi | 100m / 320Mi | 1000m / 640Mi |
+| chroma | 46m | 614Mi | 100m / 512Mi | 1000m / 1Gi |
+| ingestion Jobs | 1266m | 1211Mi | 500m / 768Mi | 2000m / 2Gi |
+| eval / gate Jobs | 36m | 40Mi | 50m / 64Mi | 500m / 128Mi |
 
-The values in the last two columns are starting values. After measuring, set
-**request ≈ steady-state usage** and **limit ≈ 1.5–2 × the observed peak**, update
-`k8s/overlays/local/kustomization.yaml`, `k8s/eval-job.yaml` and `k8s/release/*.yaml`, and
-copy the measured numbers into this table and into the report.
+Samples: `f5_kubectl_top_20261128_133132.txt`, `_134226.txt`, `_150111.txt`, `_151700.txt`.
+Node peak 825m CPU / 2.8 GiB.
+
+### 4.6 Problems met on the cluster (and fixes)
+
+- A Docker Desktop restart stopped minikube. All data survived on the PVCs.
+- Under memory pressure on the 8 GB Mac, the 1 s default probe timeouts killed healthy API and
+  Chroma pods: timeouts were raised to 5 s, and liveness to 6 failures.
+- `run_suite.py` now retries transient connection errors (an API pod restart crashed one run).
+- Chroma was once restarted by its liveness probe during Batch B ingestion. The Job's retry finished
+  the batch.
+- `minikube image build` exits 0 even when a build fails, so check `crictl images` after building.
 
 ## 5. Known limitations
 
