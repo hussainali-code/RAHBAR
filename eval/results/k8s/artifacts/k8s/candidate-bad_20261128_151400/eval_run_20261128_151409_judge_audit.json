@@ -1,0 +1,2190 @@
+{
+  "generated_at": "2026-11-28T15:14:09.818725+00:00",
+  "golden": "/app/eval/golden.jsonl",
+  "labels": "/app/eval/human_faithfulness_labels_c1_topk3.json",
+  "api_mode": "live",
+  "api": "http://api-candidate:8000",
+  "runtime_seconds": 9.4,
+  "runs": [
+    {
+      "repetition": 1,
+      "seed": 42,
+      "module": {
+        "provider": "ollama-live",
+        "model": "nomic-embed-text",
+        "endpoint": "http://host.minikube.internal:11434",
+        "paraphrase_pairs_count": 15,
+        "mean_paraphrase_similarity": 0.8164,
+        "unrelated_pairs_count": 15,
+        "mean_unrelated_similarity": 0.4358,
+        "semantic_separation_gap": 0.3807,
+        "embedding_latency_per_text_ms": {
+          "mean": 37.97,
+          "p95": 45.26,
+          "samples": 62
+        },
+        "determinism": {
+          "probe_text": "FAST National University Academic Rules Handbook Jun 2026: A student must maintain a minimum CGPA of 2.00 to avoid academic warning.",
+          "max_abs_difference": 0.0,
+          "is_deterministic": true
+        }
+      },
+      "component": {
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_5": 0.0,
+        "per_item": {
+          "q01": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q02": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q03": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q04": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q05": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q06": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q07": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q08": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q09": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q10": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q11": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q12": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q13": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q14": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q15": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q21": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q22": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q23": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q24": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q25": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q26": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q27": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          }
+        }
+      },
+      "e2e": {
+        "abstention_correctness": 1.0,
+        "answer_rate_answerable": 0.0,
+        "citation_validity": null,
+        "faithfulness_llm_judge_rate": null,
+        "lexical_groundedness": 0.0,
+        "latency_ms": {
+          "p50": 40.05,
+          "p95": 122.73
+        },
+        "judge_agreement": {
+          "status": "insufficient_labels",
+          "labelled": 0,
+          "required": 8
+        }
+      },
+      "noise_test": {
+        "seed": 42,
+        "question_count": 22,
+        "items": [
+          {
+            "id": "q01",
+            "noisy_question": "What CGPA does an undergaduate student need to maintain to avoid academic warning?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.4 Academic Warning",
+                "page": 12
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 32.03
+          },
+          {
+            "id": "q02",
+            "noisy_question": "What is the maxmum number of credit hours an undergraduate student can register in a regular semester?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.3 Course Load",
+                "page": 6
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 37.31
+          },
+          {
+            "id": "q03",
+            "noisy_question": "What numerical grade range corresponds to leter grade A in FAST-NUCES grading system?",
+            "relevant": [
+              {
+                "source": "grading-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 29.24
+          },
+          {
+            "id": "q04",
+            "noisy_question": "What happens if an undergaduate student fails a required core course twice?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.7 Repetition of Courses",
+                "page": 14
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 42.48
+          },
+          {
+            "id": "q05",
+            "noisy_question": "What is the minimum percetage of class attendance required to be eligible for the final examination?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.21 Attendance",
+                "page": 4
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 35.21
+          },
+          {
+            "id": "q06",
+            "noisy_question": "What is the procedure for appeling an examination grade or requesting a recheck?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "4.1 Grade Review",
+                "page": 10
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 40.25
+          },
+          {
+            "id": "q07",
+            "noisy_question": "What are the gronds for immediate suspension under the student disciplinary code?",
+            "relevant": [
+              {
+                "source": "student-handbook-jun-2026.pdf",
+                "section": "1.8 Student Discipline",
+                "page": 15
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 40.23
+          },
+          {
+            "id": "q08",
+            "noisy_question": "What is the tuiion fee per credit hour for the BS Computer Science program?",
+            "relevant": [
+              {
+                "source": "fee-structure-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 36.03
+          },
+          {
+            "id": "q09",
+            "noisy_question": "Under what condition is an undergraduate student placed on acadmic probation?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.5 Academic Probation",
+                "page": 13
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 30.49
+          },
+          {
+            "id": "q10",
+            "noisy_question": "What is the consequence of geting an F grade in an elective course?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.7 Repetition of Courses",
+                "page": 14
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 39.01
+          },
+          {
+            "id": "q11",
+            "noisy_question": "Can a stuent withdraw from a registered course after the mid-term examinations?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.8 Withdrawal from Course",
+                "page": 8
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 32.2
+          },
+          {
+            "id": "q12",
+            "noisy_question": "What are the requirments for making the Dean's Honor List at FAST-NUCES?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "6.1 Honors and Awards",
+                "page": 16
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 31.52
+          },
+          {
+            "id": "q13",
+            "noisy_question": "What is the polcy regarding incomplete grade I in semester projects?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "3.4 Incomplete Grade",
+                "page": 9
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 32.05
+          },
+          {
+            "id": "q14",
+            "noisy_question": "What is the maximum duraion allowed to complete a 4-year BS degree program?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.4 Degree Duration",
+                "page": 2
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 48.96
+          },
+          {
+            "id": "q15",
+            "noisy_question": "What is the admision application fee for undergraduate candidates?",
+            "relevant": [
+              {
+                "source": "fee-structure-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 44.57
+          },
+          {
+            "id": "q21",
+            "noisy_question": "Compare the undergraduate academic warning CGPA threhold between the 2023 rules and 2026 handbook regulations.",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.4 Academic Warning",
+                "page": 12
+              },
+              {
+                "source": "undergraduate-academic-rules-aug-2023.pdf",
+                "section": "5 Academic Deficiencies",
+                "page": 10
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 32.54
+          },
+          {
+            "id": "q22",
+            "noisy_question": "What are the penalty rules and fine amounts if a student damages libary books or fails to return shuttle passes?",
+            "relevant": [
+              {
+                "source": "batch_b_08_valid_transport.md",
+                "section": "3. Disciplinary Rules on Board",
+                "page": 1
+              },
+              {
+                "source": "batch_b_09_valid_library_rules.md",
+                "section": "3. Overdue Fines and Lost Materials",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 31.63
+          },
+          {
+            "id": "q23",
+            "noisy_question": "How does FAST-NUCES hanle faculty intellectual property and equity when creating commercial technical spin-offs?",
+            "relevant": [
+              {
+                "source": "faculty-entrepreneurship-and-technical-start-ups-policy.pdf",
+                "section": "Intellectual Property and Equity Sharing",
+                "page": 8
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 38.79
+          },
+          {
+            "id": "q24",
+            "noisy_question": "If a student earns an 83 in couse exams and has 79% attendance, can they sit in the final exam according to clause 1.21?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.21 Attendance",
+                "page": 4
+              },
+              {
+                "source": "grading-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 51.45
+          },
+          {
+            "id": "q25",
+            "noisy_question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regultions compared to 2026?",
+            "relevant": [
+              {
+                "source": "batch_b_06_academic_rules_2027.md",
+                "section": "2. Degree Completion and Graduation Threshold",
+                "page": 1
+              },
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.4 Degree Duration",
+                "page": 2
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 38.32
+          },
+          {
+            "id": "q26",
+            "noisy_question": "What specific actions are mandated when a stuent violates the university code of conduct on transport buses versus in examination halls?",
+            "relevant": [
+              {
+                "source": "batch_b_08_valid_transport.md",
+                "section": "3. Disciplinary Rules on Board",
+                "page": 1
+              },
+              {
+                "source": "student-handbook-jun-2026.pdf",
+                "section": "1.8 Student Discipline",
+                "page": 15
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 36.19
+          },
+          {
+            "id": "q27",
+            "noisy_question": "What are the rules regarding the maximum registered creit hours for students on academic probation under both 2026 and 2027 guidelines?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.3 Course Load",
+                "page": 6
+              },
+              {
+                "source": "batch_b_06_academic_rules_2027.md",
+                "section": "4. Course Registration Cap",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 38.73
+          }
+        ],
+        "deltas": {
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "type": "ordinary",
+          "question": "What CGPA does an undergraduate student need to maintain to avoid academic warning?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.4 Academic Warning",
+              "page": 12
+            }
+          ],
+          "expect": "2.00",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 465.51,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q02",
+          "type": "ordinary",
+          "question": "What is the maximum number of credit hours an undergraduate student can register in a regular semester?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.3 Course Load",
+              "page": 6
+            }
+          ],
+          "expect": "18",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 122.73,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q03",
+          "type": "ordinary",
+          "question": "What numerical grade range corresponds to letter grade A in FAST-NUCES grading system?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "grading-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "86",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 36.38,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q04",
+          "type": "ordinary",
+          "question": "What happens if an undergraduate student fails a required core course twice?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.7 Repetition of Courses",
+              "page": 14
+            }
+          ],
+          "expect": "repeat",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 64.2,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q05",
+          "type": "ordinary",
+          "question": "What is the minimum percentage of class attendance required to be eligible for the final examination?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.21 Attendance",
+              "page": 4
+            }
+          ],
+          "expect": "80",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 47.2,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q06",
+          "type": "ordinary",
+          "question": "What is the procedure for appealing an examination grade or requesting a recheck?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "4.1 Grade Review",
+              "page": 10
+            }
+          ],
+          "expect": "recheck",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 37.67,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q07",
+          "type": "ordinary",
+          "question": "What are the grounds for immediate suspension under the student disciplinary code?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "student-handbook-jun-2026.pdf",
+              "section": "1.8 Student Discipline",
+              "page": 15
+            }
+          ],
+          "expect": "suspension",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.74,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q08",
+          "type": "ordinary",
+          "question": "What is the tuition fee per credit hour for the BS Computer Science program?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "fee-structure-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "fee",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 37.91,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q09",
+          "type": "ordinary",
+          "question": "Under what condition is an undergraduate student placed on academic probation?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.5 Academic Probation",
+              "page": 13
+            }
+          ],
+          "expect": "probation",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 83.15,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q10",
+          "type": "ordinary",
+          "question": "What is the consequence of getting an F grade in an elective course?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.7 Repetition of Courses",
+              "page": 14
+            }
+          ],
+          "expect": "elective",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 60.18,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q11",
+          "type": "ordinary",
+          "question": "Can a student withdraw from a registered course after the mid-term examinations?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.8 Withdrawal from Course",
+              "page": 8
+            }
+          ],
+          "expect": "withdraw",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 40.37,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q12",
+          "type": "ordinary",
+          "question": "What are the requirements for making the Dean's Honor List at FAST-NUCES?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "6.1 Honors and Awards",
+              "page": 16
+            }
+          ],
+          "expect": "3.50",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 40.05,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q13",
+          "type": "ordinary",
+          "question": "What is the policy regarding incomplete grade I in semester projects?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "3.4 Incomplete Grade",
+              "page": 9
+            }
+          ],
+          "expect": "incomplete",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 42.48,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q14",
+          "type": "ordinary",
+          "question": "What is the maximum duration allowed to complete a 4-year BS degree program?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.4 Degree Duration",
+              "page": 2
+            }
+          ],
+          "expect": "7 years",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 39.73,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q15",
+          "type": "ordinary",
+          "question": "What is the admission application fee for undergraduate candidates?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "fee-structure-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "admission",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.71,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q16",
+          "type": "unanswerable",
+          "question": "How do undergraduate students book an on-campus hostel room at FAST Islamabad?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 51.4,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q17",
+          "type": "unanswerable",
+          "question": "What is the university policy for reserving the campus cricket ground for weekend matches?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 42.06,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q18",
+          "type": "unanswerable",
+          "question": "What are the daily subsidized lunch menu prices at the central campus cafeteria?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 35.85,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q19",
+          "type": "unanswerable",
+          "question": "What are the medical health insurance claim reimbursement procedures for dental surgeries?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 38.6,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q20",
+          "type": "unanswerable",
+          "question": "How can alumni register for life membership in the overseas university alumni chapter?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.84,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q21",
+          "type": "hard",
+          "question": "Compare the undergraduate academic warning CGPA threshold between the 2023 rules and 2026 handbook regulations.",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.4 Academic Warning",
+              "page": 12
+            },
+            {
+              "source": "undergraduate-academic-rules-aug-2023.pdf",
+              "section": "5 Academic Deficiencies",
+              "page": 10
+            }
+          ],
+          "expect": "2.00",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 41.54,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q22",
+          "type": "hard",
+          "question": "What are the penalty rules and fine amounts if a student damages library books or fails to return shuttle passes?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_08_valid_transport.md",
+              "section": "3. Disciplinary Rules on Board",
+              "page": 1
+            },
+            {
+              "source": "batch_b_09_valid_library_rules.md",
+              "section": "3. Overdue Fines and Lost Materials",
+              "page": 1
+            }
+          ],
+          "expect": "fine",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 51.14,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q23",
+          "type": "hard",
+          "question": "How does FAST-NUCES handle faculty intellectual property and equity when creating commercial technical spin-offs?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "faculty-entrepreneurship-and-technical-start-ups-policy.pdf",
+              "section": "Intellectual Property and Equity Sharing",
+              "page": 8
+            }
+          ],
+          "expect": "equity",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.9,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q24",
+          "type": "hard",
+          "question": "If a student earns an 83 in course exams and has 79% attendance, can they sit in the final exam according to clause 1.21?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.21 Attendance",
+              "page": 4
+            },
+            {
+              "source": "grading-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "80",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 30.56,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q25",
+          "type": "hard",
+          "question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regulations compared to 2026?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_06_academic_rules_2027.md",
+              "section": "2. Degree Completion and Graduation Threshold",
+              "page": 1
+            },
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.4 Degree Duration",
+              "page": 2
+            }
+          ],
+          "expect": "2.10",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 33.18,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q26",
+          "type": "hard",
+          "question": "What specific actions are mandated when a student violates the university code of conduct on transport buses versus in examination halls?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_08_valid_transport.md",
+              "section": "3. Disciplinary Rules on Board",
+              "page": 1
+            },
+            {
+              "source": "student-handbook-jun-2026.pdf",
+              "section": "1.8 Student Discipline",
+              "page": 15
+            }
+          ],
+          "expect": "disciplinary",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 42.68,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q27",
+          "type": "hard",
+          "question": "What are the rules regarding the maximum registered credit hours for students on academic probation under both 2026 and 2027 guidelines?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.3 Course Load",
+              "page": 6
+            },
+            {
+              "source": "batch_b_06_academic_rules_2027.md",
+              "section": "4. Course Registration Cap",
+              "page": 1
+            }
+          ],
+          "expect": "14",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 29.74,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "seed": 42,
+      "module": {
+        "provider": "ollama-live",
+        "model": "nomic-embed-text",
+        "endpoint": "http://host.minikube.internal:11434",
+        "paraphrase_pairs_count": 15,
+        "mean_paraphrase_similarity": 0.8164,
+        "unrelated_pairs_count": 15,
+        "mean_unrelated_similarity": 0.4358,
+        "semantic_separation_gap": 0.3807,
+        "embedding_latency_per_text_ms": {
+          "mean": 27.64,
+          "p95": 35.76,
+          "samples": 62
+        },
+        "determinism": {
+          "probe_text": "FAST National University Academic Rules Handbook Jun 2026: A student must maintain a minimum CGPA of 2.00 to avoid academic warning.",
+          "max_abs_difference": 0.0,
+          "is_deterministic": true
+        }
+      },
+      "component": {
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_5": 0.0,
+        "per_item": {
+          "q01": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q02": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q03": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q04": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q05": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q06": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q07": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q08": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q09": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q10": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q11": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q12": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q13": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q14": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q15": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q21": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q22": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q23": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q24": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q25": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q26": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          },
+          "q27": {
+            "recall_at_3": 0.0,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_5": 0.0
+          }
+        }
+      },
+      "e2e": {
+        "abstention_correctness": 1.0,
+        "answer_rate_answerable": 0.0,
+        "citation_validity": null,
+        "faithfulness_llm_judge_rate": null,
+        "lexical_groundedness": 0.0,
+        "latency_ms": {
+          "p50": 36.98,
+          "p95": 52.28
+        },
+        "judge_agreement": {
+          "status": "insufficient_labels",
+          "labelled": 0,
+          "required": 8
+        }
+      },
+      "noise_test": {
+        "seed": 42,
+        "question_count": 22,
+        "items": [
+          {
+            "id": "q01",
+            "noisy_question": "What CGPA does an undergaduate student need to maintain to avoid academic warning?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.4 Academic Warning",
+                "page": 12
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 44.57
+          },
+          {
+            "id": "q02",
+            "noisy_question": "What is the maxmum number of credit hours an undergraduate student can register in a regular semester?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.3 Course Load",
+                "page": 6
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 30.65
+          },
+          {
+            "id": "q03",
+            "noisy_question": "What numerical grade range corresponds to leter grade A in FAST-NUCES grading system?",
+            "relevant": [
+              {
+                "source": "grading-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 31.58
+          },
+          {
+            "id": "q04",
+            "noisy_question": "What happens if an undergaduate student fails a required core course twice?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.7 Repetition of Courses",
+                "page": 14
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 46.86
+          },
+          {
+            "id": "q05",
+            "noisy_question": "What is the minimum percetage of class attendance required to be eligible for the final examination?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.21 Attendance",
+                "page": 4
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 33.84
+          },
+          {
+            "id": "q06",
+            "noisy_question": "What is the procedure for appeling an examination grade or requesting a recheck?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "4.1 Grade Review",
+                "page": 10
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 34.2
+          },
+          {
+            "id": "q07",
+            "noisy_question": "What are the gronds for immediate suspension under the student disciplinary code?",
+            "relevant": [
+              {
+                "source": "student-handbook-jun-2026.pdf",
+                "section": "1.8 Student Discipline",
+                "page": 15
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 47.78
+          },
+          {
+            "id": "q08",
+            "noisy_question": "What is the tuiion fee per credit hour for the BS Computer Science program?",
+            "relevant": [
+              {
+                "source": "fee-structure-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 40.6
+          },
+          {
+            "id": "q09",
+            "noisy_question": "Under what condition is an undergraduate student placed on acadmic probation?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.5 Academic Probation",
+                "page": 13
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 31.94
+          },
+          {
+            "id": "q10",
+            "noisy_question": "What is the consequence of geting an F grade in an elective course?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.7 Repetition of Courses",
+                "page": 14
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 49.61
+          },
+          {
+            "id": "q11",
+            "noisy_question": "Can a stuent withdraw from a registered course after the mid-term examinations?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.8 Withdrawal from Course",
+                "page": 8
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 55.26
+          },
+          {
+            "id": "q12",
+            "noisy_question": "What are the requirments for making the Dean's Honor List at FAST-NUCES?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "6.1 Honors and Awards",
+                "page": 16
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 50.9
+          },
+          {
+            "id": "q13",
+            "noisy_question": "What is the polcy regarding incomplete grade I in semester projects?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "3.4 Incomplete Grade",
+                "page": 9
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 41.22
+          },
+          {
+            "id": "q14",
+            "noisy_question": "What is the maximum duraion allowed to complete a 4-year BS degree program?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.4 Degree Duration",
+                "page": 2
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 38.71
+          },
+          {
+            "id": "q15",
+            "noisy_question": "What is the admision application fee for undergraduate candidates?",
+            "relevant": [
+              {
+                "source": "fee-structure-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 37.17
+          },
+          {
+            "id": "q21",
+            "noisy_question": "Compare the undergraduate academic warning CGPA threhold between the 2023 rules and 2026 handbook regulations.",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "5.4 Academic Warning",
+                "page": 12
+              },
+              {
+                "source": "undergraduate-academic-rules-aug-2023.pdf",
+                "section": "5 Academic Deficiencies",
+                "page": 10
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 42.17
+          },
+          {
+            "id": "q22",
+            "noisy_question": "What are the penalty rules and fine amounts if a student damages libary books or fails to return shuttle passes?",
+            "relevant": [
+              {
+                "source": "batch_b_08_valid_transport.md",
+                "section": "3. Disciplinary Rules on Board",
+                "page": 1
+              },
+              {
+                "source": "batch_b_09_valid_library_rules.md",
+                "section": "3. Overdue Fines and Lost Materials",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 28.37
+          },
+          {
+            "id": "q23",
+            "noisy_question": "How does FAST-NUCES hanle faculty intellectual property and equity when creating commercial technical spin-offs?",
+            "relevant": [
+              {
+                "source": "faculty-entrepreneurship-and-technical-start-ups-policy.pdf",
+                "section": "Intellectual Property and Equity Sharing",
+                "page": 8
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 34.26
+          },
+          {
+            "id": "q24",
+            "noisy_question": "If a student earns an 83 in couse exams and has 79% attendance, can they sit in the final exam according to clause 1.21?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.21 Attendance",
+                "page": 4
+              },
+              {
+                "source": "grading-page.html",
+                "section": "General",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 43.45
+          },
+          {
+            "id": "q25",
+            "noisy_question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regultions compared to 2026?",
+            "relevant": [
+              {
+                "source": "batch_b_06_academic_rules_2027.md",
+                "section": "2. Degree Completion and Graduation Threshold",
+                "page": 1
+              },
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "1.4 Degree Duration",
+                "page": 2
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 37.75
+          },
+          {
+            "id": "q26",
+            "noisy_question": "What specific actions are mandated when a stuent violates the university code of conduct on transport buses versus in examination halls?",
+            "relevant": [
+              {
+                "source": "batch_b_08_valid_transport.md",
+                "section": "3. Disciplinary Rules on Board",
+                "page": 1
+              },
+              {
+                "source": "student-handbook-jun-2026.pdf",
+                "section": "1.8 Student Discipline",
+                "page": 15
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 48.81
+          },
+          {
+            "id": "q27",
+            "noisy_question": "What are the rules regarding the maximum registered creit hours for students on academic probation under both 2026 and 2027 guidelines?",
+            "relevant": [
+              {
+                "source": "academic-rules-handbook-jun-2026.pdf",
+                "section": "2.3 Course Load",
+                "page": 6
+              },
+              {
+                "source": "batch_b_06_academic_rules_2027.md",
+                "section": "4. Course Registration Cap",
+                "page": 1
+              }
+            ],
+            "retrieved": [],
+            "latency_ms": 969.47
+          }
+        ],
+        "deltas": {
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_5": 0.0
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "type": "ordinary",
+          "question": "What CGPA does an undergraduate student need to maintain to avoid academic warning?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.4 Academic Warning",
+              "page": 12
+            }
+          ],
+          "expect": "2.00",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 49.16,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q02",
+          "type": "ordinary",
+          "question": "What is the maximum number of credit hours an undergraduate student can register in a regular semester?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.3 Course Load",
+              "page": 6
+            }
+          ],
+          "expect": "18",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 35.96,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q03",
+          "type": "ordinary",
+          "question": "What numerical grade range corresponds to letter grade A in FAST-NUCES grading system?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "grading-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "86",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 41.82,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q04",
+          "type": "ordinary",
+          "question": "What happens if an undergraduate student fails a required core course twice?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.7 Repetition of Courses",
+              "page": 14
+            }
+          ],
+          "expect": "repeat",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 36.56,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q05",
+          "type": "ordinary",
+          "question": "What is the minimum percentage of class attendance required to be eligible for the final examination?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.21 Attendance",
+              "page": 4
+            }
+          ],
+          "expect": "80",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 54.85,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q06",
+          "type": "ordinary",
+          "question": "What is the procedure for appealing an examination grade or requesting a recheck?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "4.1 Grade Review",
+              "page": 10
+            }
+          ],
+          "expect": "recheck",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 52.28,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q07",
+          "type": "ordinary",
+          "question": "What are the grounds for immediate suspension under the student disciplinary code?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "student-handbook-jun-2026.pdf",
+              "section": "1.8 Student Discipline",
+              "page": 15
+            }
+          ],
+          "expect": "suspension",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 41.95,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q08",
+          "type": "ordinary",
+          "question": "What is the tuition fee per credit hour for the BS Computer Science program?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "fee-structure-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "fee",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 35.57,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q09",
+          "type": "ordinary",
+          "question": "Under what condition is an undergraduate student placed on academic probation?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.5 Academic Probation",
+              "page": 13
+            }
+          ],
+          "expect": "probation",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 37.66,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q10",
+          "type": "ordinary",
+          "question": "What is the consequence of getting an F grade in an elective course?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.7 Repetition of Courses",
+              "page": 14
+            }
+          ],
+          "expect": "elective",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 46.16,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q11",
+          "type": "ordinary",
+          "question": "Can a student withdraw from a registered course after the mid-term examinations?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.8 Withdrawal from Course",
+              "page": 8
+            }
+          ],
+          "expect": "withdraw",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.75,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q12",
+          "type": "ordinary",
+          "question": "What are the requirements for making the Dean's Honor List at FAST-NUCES?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "6.1 Honors and Awards",
+              "page": 16
+            }
+          ],
+          "expect": "3.50",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.41,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q13",
+          "type": "ordinary",
+          "question": "What is the policy regarding incomplete grade I in semester projects?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "3.4 Incomplete Grade",
+              "page": 9
+            }
+          ],
+          "expect": "incomplete",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 44.7,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q14",
+          "type": "ordinary",
+          "question": "What is the maximum duration allowed to complete a 4-year BS degree program?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.4 Degree Duration",
+              "page": 2
+            }
+          ],
+          "expect": "7 years",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 43.97,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q15",
+          "type": "ordinary",
+          "question": "What is the admission application fee for undergraduate candidates?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "fee-structure-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "admission",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 31.21,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q16",
+          "type": "unanswerable",
+          "question": "How do undergraduate students book an on-campus hostel room at FAST Islamabad?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 41.01,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q17",
+          "type": "unanswerable",
+          "question": "What is the university policy for reserving the campus cricket ground for weekend matches?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 36.87,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q18",
+          "type": "unanswerable",
+          "question": "What are the daily subsidized lunch menu prices at the central campus cafeteria?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 37.33,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q19",
+          "type": "unanswerable",
+          "question": "What are the medical health insurance claim reimbursement procedures for dental surgeries?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.9,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q20",
+          "type": "unanswerable",
+          "question": "How can alumni register for life membership in the overseas university alumni chapter?",
+          "must_abstain": true,
+          "relevant": [],
+          "expect": "abstain",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 37.25,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q21",
+          "type": "hard",
+          "question": "Compare the undergraduate academic warning CGPA threshold between the 2023 rules and 2026 handbook regulations.",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "5.4 Academic Warning",
+              "page": 12
+            },
+            {
+              "source": "undergraduate-academic-rules-aug-2023.pdf",
+              "section": "5 Academic Deficiencies",
+              "page": 10
+            }
+          ],
+          "expect": "2.00",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 31.86,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q22",
+          "type": "hard",
+          "question": "What are the penalty rules and fine amounts if a student damages library books or fails to return shuttle passes?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_08_valid_transport.md",
+              "section": "3. Disciplinary Rules on Board",
+              "page": 1
+            },
+            {
+              "source": "batch_b_09_valid_library_rules.md",
+              "section": "3. Overdue Fines and Lost Materials",
+              "page": 1
+            }
+          ],
+          "expect": "fine",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 33.59,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q23",
+          "type": "hard",
+          "question": "How does FAST-NUCES handle faculty intellectual property and equity when creating commercial technical spin-offs?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "faculty-entrepreneurship-and-technical-start-ups-policy.pdf",
+              "section": "Intellectual Property and Equity Sharing",
+              "page": 8
+            }
+          ],
+          "expect": "equity",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 35.89,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q24",
+          "type": "hard",
+          "question": "If a student earns an 83 in course exams and has 79% attendance, can they sit in the final exam according to clause 1.21?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.21 Attendance",
+              "page": 4
+            },
+            {
+              "source": "grading-page.html",
+              "section": "General",
+              "page": 1
+            }
+          ],
+          "expect": "80",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 36.98,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q25",
+          "type": "hard",
+          "question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regulations compared to 2026?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_06_academic_rules_2027.md",
+              "section": "2. Degree Completion and Graduation Threshold",
+              "page": 1
+            },
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "1.4 Degree Duration",
+              "page": 2
+            }
+          ],
+          "expect": "2.10",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 34.65,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q26",
+          "type": "hard",
+          "question": "What specific actions are mandated when a student violates the university code of conduct on transport buses versus in examination halls?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "batch_b_08_valid_transport.md",
+              "section": "3. Disciplinary Rules on Board",
+              "page": 1
+            },
+            {
+              "source": "student-handbook-jun-2026.pdf",
+              "section": "1.8 Student Discipline",
+              "page": 15
+            }
+          ],
+          "expect": "disciplinary",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 32.91,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        },
+        {
+          "id": "q27",
+          "type": "hard",
+          "question": "What are the rules regarding the maximum registered credit hours for students on academic probation under both 2026 and 2027 guidelines?",
+          "must_abstain": false,
+          "relevant": [
+            {
+              "source": "academic-rules-handbook-jun-2026.pdf",
+              "section": "2.3 Course Load",
+              "page": 6
+            },
+            {
+              "source": "batch_b_06_academic_rules_2027.md",
+              "section": "4. Course Registration Cap",
+              "page": 1
+            }
+          ],
+          "expect": "14",
+          "answer": "I don't have enough information in the FAST-NUCES documents to answer that question.",
+          "answered_from_context": false,
+          "retrieved": [],
+          "citations": [],
+          "latency_ms": 42.06,
+          "citation_validity": null,
+          "lexical_groundedness": 0.0
+        }
+      ]
+    }
+  ],
+  "stochasticity": {
+    "repetitions": 2,
+    "seed": 42,
+    "differences": {
+      "component.mrr": 0.0,
+      "component.ndcg_at_5": 0.0,
+      "component.recall_at_3": 0.0,
+      "component.recall_at_5": 0.0,
+      "e2e.abstention_correctness": 0.0,
+      "e2e.answer_rate_answerable": 0.0,
+      "e2e.latency_p50_ms": 3.07,
+      "e2e.latency_p95_ms": 70.45,
+      "e2e.lexical_groundedness": 0.0,
+      "module.determinism_max_abs_difference": 0.0,
+      "module.embedding_latency_mean_ms": 10.33,
+      "module.embedding_latency_p95_ms": 9.5,
+      "module.mean_paraphrase_similarity": 0.0,
+      "module.mean_unrelated_similarity": 0.0,
+      "module.semantic_separation_gap": 0.0,
+      "noise.mrr_delta": 0.0,
+      "noise.ndcg_at_5_delta": 0.0,
+      "noise.recall_at_3_delta": 0.0,
+      "noise.recall_at_5_delta": 0.0
+    },
+    "explanation": "Typo injection uses a fixed seed and the judge uses temperature=0; remaining variation comes from live model decoding and service scheduling across the two full repetitions."
+  }
+}

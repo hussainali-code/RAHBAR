@@ -1,0 +1,58 @@
+$ kubectl get pods -n rahbar -l app=datalake-shell
+NAME                             READY   STATUS    RESTARTS   AGE
+datalake-shell-cffdbdd4b-lpdqd   1/1     Running   0          69s
+
+$ kubectl exec -n rahbar deploy/datalake-shell -- ls -C /datalake/raw /datalake/raw/quarantine /datalake/raw/archive
+/datalake/raw:
+_index.json
+academic-rules-handbook-jun-2026.pdf
+annual-report-2019-20.pdf
+annual-report-2023-24.pdf
+archive
+faculty-entrepreneurship-and-technical-start-ups-policy.pdf
+fee-structure-page.html
+grading-page.html
+prospectus-2026-academic-rules-and-regulations.pdf
+quarantine
+student-handbook-jun-2026.pdf
+undergraduate-academic-rules-aug-2023.pdf
+verification_report.json
+
+/datalake/raw/archive:
+annual-report-2019-20.pdf
+
+/datalake/raw/quarantine:
+annual-report-2023-24.pdf
+
+$ kubectl delete pod -n rahbar -l app=datalake-shell
+pod "datalake-shell-cffdbdd4b-lpdqd" deleted from rahbar namespace
+
+$ kubectl wait --for=condition=ready pod -l app=datalake-shell -n rahbar --timeout=90s
+pod/datalake-shell-cffdbdd4b-hvx6l condition met
+
+$ kubectl get pods -n rahbar -l app=datalake-shell
+NAME                             READY   STATUS    RESTARTS   AGE
+datalake-shell-cffdbdd4b-hvx6l   1/1     Running   0          33s
+
+$ kubectl exec -n rahbar deploy/datalake-shell -- ls -C /datalake/raw /datalake/raw/quarantine /datalake/raw/archive
+/datalake/raw:
+_index.json
+academic-rules-handbook-jun-2026.pdf
+annual-report-2019-20.pdf
+annual-report-2023-24.pdf
+archive
+faculty-entrepreneurship-and-technical-start-ups-policy.pdf
+fee-structure-page.html
+grading-page.html
+prospectus-2026-academic-rules-and-regulations.pdf
+quarantine
+student-handbook-jun-2026.pdf
+undergraduate-academic-rules-aug-2023.pdf
+verification_report.json
+
+/datalake/raw/archive:
+annual-report-2019-20.pdf
+
+/datalake/raw/quarantine:
+annual-report-2023-24.pdf
+

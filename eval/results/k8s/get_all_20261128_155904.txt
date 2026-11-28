@@ -1,0 +1,67 @@
+NAME                                 READY   STATUS      RESTARTS        AGE
+pod/api-6867f95c45-6w2l6             1/1     Running     0               24m
+pod/api-candidate-db9c5d779-7hjp5    1/1     Running     0               42m
+pod/chroma-0                         1/1     Running     1 (9m52s ago)   27m
+pod/datalake-shell-cffdbdd4b-hvx6l   1/1     Running     0               40m
+pod/eval-crkk9                       0/1     Completed   0               42m
+pod/eval-gate-4cfzk                  0/1     Error       0               25m
+pod/index-vwc2c                      0/1     Completed   0               149m
+pod/ingest-batch-95vzs-sdjkj         0/1     Completed   0               9m31s
+pod/ingest-batch-95vzs-v2xsx         0/1     Error       0               15m
+pod/ingest-candidate-j4fct           0/1     Completed   0               48m
+pod/reindex-manual-6v7jp             0/1     Completed   0               144m
+pod/trace-report-nsz4q               0/1     Completed   0               5s
+pod/ui-6c8946576b-6gxkp              1/1     Running     1 (63m ago)     149m
+
+NAME                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/api             ClusterIP   10.111.98.177   <none>        8000/TCP   149m
+service/api-candidate   ClusterIP   10.101.181.63   <none>        8000/TCP   45m
+service/chroma          ClusterIP   10.105.91.159   <none>        8000/TCP   149m
+service/ui              ClusterIP   10.104.61.184   <none>        8080/TCP   149m
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api              1/1     1            1           149m
+deployment.apps/api-candidate    1/1     1            1           45m
+deployment.apps/datalake-shell   1/1     1            1           149m
+deployment.apps/ui               1/1     1            1           149m
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/api-549d9f8f96             0         0         0       22m
+replicaset.apps/api-58dcb879ff             0         0         0       124m
+replicaset.apps/api-5dbcb98496             0         0         0       149m
+replicaset.apps/api-6867f95c45             1         1         1       24m
+replicaset.apps/api-867b7bc84f             0         0         0       27m
+replicaset.apps/api-candidate-5b4fb894f4   0         0         0       45m
+replicaset.apps/api-candidate-c794444d     0         0         0       42m
+replicaset.apps/api-candidate-db9c5d779    1         1         1       45m
+replicaset.apps/datalake-shell-cffdbdd4b   1         1         1       149m
+replicaset.apps/ui-6c8946576b              1         1         1       149m
+
+NAME                      READY   AGE
+statefulset.apps/chroma   1/1     149m
+
+NAME                                      REFERENCE        TARGETS                         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 14%/70%, memory: 73%/80%   1         1         1          149m
+
+NAME                    SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/reindex   0 2 * * *   <none>     False     0        <none>          149m
+
+NAME                           STATUS     COMPLETIONS   DURATION   AGE
+job.batch/eval                 Complete   1/1           12m        42m
+job.batch/eval-gate            Failed     0/1           25m        25m
+job.batch/index                Complete   1/1           3m56s      149m
+job.batch/ingest-batch-95vzs   Complete   1/1           8m21s      15m
+job.batch/ingest-candidate     Complete   1/1           2m42s      48m
+job.batch/reindex-manual       Complete   1/1           5m7s       144m
+job.batch/trace-report         Complete   1/1           3s         5s
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/chroma-data-chroma-0   Bound    pvc-3549ca5d-6956-4e5d-8c74-47339b7a0243   5Gi        RWO            standard       <unset>                 149m
+persistentvolumeclaim/rahbar-artifacts       Bound    pvc-63cc620d-4f42-4852-bb93-c4bacaab6d7a   1Gi        RWO            standard       <unset>                 149m
+persistentvolumeclaim/rahbar-datalake        Bound    pvc-5063f500-38de-4021-99e4-813b191248ab   2Gi        RWO            standard       <unset>                 149m
+
+NAME                            DATA   AGE
+configmap/kube-root-ca.crt      1      149m
+configmap/rahbar-config         18     149m
+configmap/rahbar-eval-target    6      149m
+configmap/rahbar-release-gate   1      149m

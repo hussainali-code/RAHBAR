@@ -1,0 +1,527 @@
+{
+  "tag": "after",
+  "generated_at": "2026-11-28T15:58:05.786450+00:00",
+  "config": {
+    "config_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/coverage_config.json",
+    "sim_threshold": 0.626,
+    "min_coverage": 0.85,
+    "overridden": {
+      "sim_threshold": false,
+      "min_coverage": false
+    },
+    "embed_model": "nomic-embed-text",
+    "embed_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "ollama_url": "http://localhost:11434",
+    "live_path": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/live_queries.jsonl",
+    "golden_paths": [
+      "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+      "eval/golden_additions_e4.jsonl"
+    ]
+  },
+  "embed_seconds": 2.22,
+  "report": {
+    "live_count": 40,
+    "golden_count": 33,
+    "covered_count": 37,
+    "coverage": 0.925,
+    "by_domain_label": {
+      "in_domain": {
+        "count": 28,
+        "covered": 28,
+        "coverage": 1.0,
+        "nearest_score": {
+          "n": 28,
+          "mean": 0.7932,
+          "min": 0.6739,
+          "max": 0.9296
+        }
+      },
+      "out_of_domain": {
+        "count": 12,
+        "covered": 9,
+        "coverage": 0.75,
+        "nearest_score": {
+          "n": 12,
+          "mean": 0.729,
+          "min": 0.5808,
+          "max": 0.9198
+        }
+      }
+    },
+    "uncovered_by_topic": {
+      "library": [
+        {
+          "id": "lq39",
+          "query": "How many books can I borrow from the library and for how many days?",
+          "score": 0.5808
+        },
+        {
+          "id": "lq40",
+          "query": "Can I access IEEE Xplore from home through the university VPN?",
+          "score": 0.5847
+        }
+      ],
+      "hostel": [
+        {
+          "id": "lq31",
+          "query": "What are the hostel curfew timings for female students?",
+          "score": 0.6183
+        }
+      ]
+    },
+    "sensitivity": {
+      "0.550": 1.0,
+      "0.600": 0.95,
+      "0.626": 0.925,
+      "0.650": 0.9,
+      "0.700": 0.775,
+      "0.750": 0.625,
+      "0.800": 0.35,
+      "0.850": 0.225
+    },
+    "matches": [
+      {
+        "id": "lq01",
+        "query": "my cgpa dropped to 1.9 this semester, will i get an academic warning?",
+        "domain": "in_domain",
+        "topic": "academic_standing",
+        "nearest_golden_id": "q01",
+        "nearest_golden_question": "What CGPA does an undergraduate student need to maintain to avoid academic warning?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7686,
+        "covered": true
+      },
+      {
+        "id": "lq02",
+        "query": "What GPA do I need to stay off academic warning?",
+        "domain": "in_domain",
+        "topic": "academic_standing",
+        "nearest_golden_id": "q01",
+        "nearest_golden_question": "What CGPA does an undergraduate student need to maintain to avoid academic warning?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7728,
+        "covered": true
+      },
+      {
+        "id": "lq03",
+        "query": "How many semesters in a row on probation before a student is suspended?",
+        "domain": "in_domain",
+        "topic": "academic_standing",
+        "nearest_golden_id": "q09",
+        "nearest_golden_question": "Under what condition is an undergraduate student placed on academic probation?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7228,
+        "covered": true
+      },
+      {
+        "id": "lq04",
+        "query": "When does a BS student get put on academic probation at FAST?",
+        "domain": "in_domain",
+        "topic": "academic_standing",
+        "nearest_golden_id": "q09",
+        "nearest_golden_question": "Under what condition is an undergraduate student placed on academic probation?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8092,
+        "covered": true
+      },
+      {
+        "id": "lq05",
+        "query": "Can I take 21 credit hours in the fall semester?",
+        "domain": "in_domain",
+        "topic": "course_load",
+        "nearest_golden_id": "q02",
+        "nearest_golden_question": "What is the maximum number of credit hours an undergraduate student can register in a regular semester?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7538,
+        "covered": true
+      },
+      {
+        "id": "lq06",
+        "query": "what is the max course load allowed per semester for undergrads",
+        "domain": "in_domain",
+        "topic": "course_load",
+        "nearest_golden_id": "q02",
+        "nearest_golden_question": "What is the maximum number of credit hours an undergraduate student can register in a regular semester?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.793,
+        "covered": true
+      },
+      {
+        "id": "lq07",
+        "query": "How many credit hours can a student on probation register for?",
+        "domain": "in_domain",
+        "topic": "course_load",
+        "nearest_golden_id": "q27",
+        "nearest_golden_question": "What are the rules regarding the maximum registered credit hours for students on academic probation under both 2026 and 2027 guidelines?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8409,
+        "covered": true
+      },
+      {
+        "id": "lq08",
+        "query": "What marks do I need to get an A grade?",
+        "domain": "in_domain",
+        "topic": "grading",
+        "nearest_golden_id": "q03",
+        "nearest_golden_question": "What numerical grade range corresponds to letter grade A in FAST-NUCES grading system?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.6739,
+        "covered": true
+      },
+      {
+        "id": "lq09",
+        "query": "How are letter grades mapped to marks in the FAST grading system?",
+        "domain": "in_domain",
+        "topic": "grading",
+        "nearest_golden_id": "q03",
+        "nearest_golden_question": "What numerical grade range corresponds to letter grade A in FAST-NUCES grading system?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7818,
+        "covered": true
+      },
+      {
+        "id": "lq10",
+        "query": "I have 76% attendance in one course, am I allowed to sit the final exam?",
+        "domain": "in_domain",
+        "topic": "attendance",
+        "nearest_golden_id": "q24",
+        "nearest_golden_question": "If a student earns an 83 in course exams and has 79% attendance, can they sit in the final exam according to clause 1.21?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8336,
+        "covered": true
+      },
+      {
+        "id": "lq11",
+        "query": "What is the attendance requirement for appearing in final exams?",
+        "domain": "in_domain",
+        "topic": "attendance",
+        "nearest_golden_id": "q05",
+        "nearest_golden_question": "What is the minimum percentage of class attendance required to be eligible for the final examination?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8649,
+        "covered": true
+      },
+      {
+        "id": "lq12",
+        "query": "How do I apply for rechecking of my final exam paper?",
+        "domain": "in_domain",
+        "topic": "grade_review",
+        "nearest_golden_id": "q06",
+        "nearest_golden_question": "What is the procedure for appealing an examination grade or requesting a recheck?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7323,
+        "covered": true
+      },
+      {
+        "id": "lq13",
+        "query": "Is there a deadline to challenge a grade after results are announced?",
+        "domain": "in_domain",
+        "topic": "grade_review",
+        "nearest_golden_id": "q06",
+        "nearest_golden_question": "What is the procedure for appealing an examination grade or requesting a recheck?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7059,
+        "covered": true
+      },
+      {
+        "id": "lq14",
+        "query": "What happens if I fail a core course two times?",
+        "domain": "in_domain",
+        "topic": "course_repetition",
+        "nearest_golden_id": "q04",
+        "nearest_golden_question": "What happens if an undergraduate student fails a required core course twice?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.9066,
+        "covered": true
+      },
+      {
+        "id": "lq15",
+        "query": "If I get an F in an elective, do I have to repeat the same elective?",
+        "domain": "in_domain",
+        "topic": "course_repetition",
+        "nearest_golden_id": "q10",
+        "nearest_golden_question": "What is the consequence of getting an F grade in an elective course?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8142,
+        "covered": true
+      },
+      {
+        "id": "lq16",
+        "query": "Can I drop a course after the midterm exams?",
+        "domain": "in_domain",
+        "topic": "withdrawal",
+        "nearest_golden_id": "q11",
+        "nearest_golden_question": "Can a student withdraw from a registered course after the mid-term examinations?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7964,
+        "covered": true
+      },
+      {
+        "id": "lq17",
+        "query": "What is the last date to withdraw from a course and does a W affect my GPA?",
+        "domain": "in_domain",
+        "topic": "withdrawal",
+        "nearest_golden_id": "q11",
+        "nearest_golden_question": "Can a student withdraw from a registered course after the mid-term examinations?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7282,
+        "covered": true
+      },
+      {
+        "id": "lq18",
+        "query": "What does the university do if a student is caught with a phone in the exam hall?",
+        "domain": "in_domain",
+        "topic": "discipline",
+        "nearest_golden_id": "q26",
+        "nearest_golden_question": "What specific actions are mandated when a student violates the university code of conduct on transport buses versus in examination halls?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7561,
+        "covered": true
+      },
+      {
+        "id": "lq19",
+        "query": "Which offences can get a student suspended immediately?",
+        "domain": "in_domain",
+        "topic": "discipline",
+        "nearest_golden_id": "q07",
+        "nearest_golden_question": "What are the grounds for immediate suspension under the student disciplinary code?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8912,
+        "covered": true
+      },
+      {
+        "id": "lq20",
+        "query": "How much is the per credit hour fee for BS computer science?",
+        "domain": "in_domain",
+        "topic": "fees",
+        "nearest_golden_id": "q08",
+        "nearest_golden_question": "What is the tuition fee per credit hour for the BS Computer Science program?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.9296,
+        "covered": true
+      },
+      {
+        "id": "lq21",
+        "query": "What is the application processing fee for undergraduate admission?",
+        "domain": "in_domain",
+        "topic": "fees",
+        "nearest_golden_id": "q15",
+        "nearest_golden_question": "What is the admission application fee for undergraduate candidates?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.9294,
+        "covered": true
+      },
+      {
+        "id": "lq22",
+        "query": "What GPA is needed to get on the Dean's list?",
+        "domain": "in_domain",
+        "topic": "honors",
+        "nearest_golden_id": "q12",
+        "nearest_golden_question": "What are the requirements for making the Dean's Honor List at FAST-NUCES?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7718,
+        "covered": true
+      },
+      {
+        "id": "lq23",
+        "query": "How long do I have to finish my BS degree if I take breaks?",
+        "domain": "in_domain",
+        "topic": "degree_duration",
+        "nearest_golden_id": "q14",
+        "nearest_golden_question": "What is the maximum duration allowed to complete a 4-year BS degree program?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7435,
+        "covered": true
+      },
+      {
+        "id": "lq24",
+        "query": "What does an I grade mean and how long do I have to clear it?",
+        "domain": "in_domain",
+        "topic": "incomplete_grade",
+        "nearest_golden_id": "q13",
+        "nearest_golden_question": "What is the policy regarding incomplete grade I in semester projects?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.691,
+        "covered": true
+      },
+      {
+        "id": "lq25",
+        "query": "What is the minimum CGPA required to graduate with a bachelor's degree?",
+        "domain": "in_domain",
+        "topic": "graduation",
+        "nearest_golden_id": "q25",
+        "nearest_golden_question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regulations compared to 2026?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7546,
+        "covered": true
+      },
+      {
+        "id": "lq26",
+        "query": "Did the 2027 rules change the CGPA needed for graduation?",
+        "domain": "in_domain",
+        "topic": "rule_changes",
+        "nearest_golden_id": "q25",
+        "nearest_golden_question": "What is the revised CGPA requirement for undergraduate degree completion under the proposed 2027 regulations compared to 2026?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.8828,
+        "covered": true
+      },
+      {
+        "id": "lq27",
+        "query": "How is equity shared when a faculty member starts a spin-off company from university research?",
+        "domain": "in_domain",
+        "topic": "startup_policy",
+        "nearest_golden_id": "q23",
+        "nearest_golden_question": "How does FAST-NUCES handle faculty intellectual property and equity when creating commercial technical spin-offs?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7651,
+        "covered": true
+      },
+      {
+        "id": "lq28",
+        "query": "Who owns the intellectual property of a startup created by FAST faculty?",
+        "domain": "in_domain",
+        "topic": "startup_policy",
+        "nearest_golden_id": "q23",
+        "nearest_golden_question": "How does FAST-NUCES handle faculty intellectual property and equity when creating commercial technical spin-offs?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7951,
+        "covered": true
+      },
+      {
+        "id": "lq29",
+        "query": "Is there a hostel for boys at the Islamabad campus and what is the monthly rent?",
+        "domain": "out_of_domain",
+        "topic": "hostel",
+        "nearest_golden_id": "q16",
+        "nearest_golden_question": "How do undergraduate students book an on-campus hostel room at FAST Islamabad?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.7463,
+        "covered": true
+      },
+      {
+        "id": "lq30",
+        "query": "Which FAST campuses have on-campus hostel accommodation?",
+        "domain": "out_of_domain",
+        "topic": "hostel",
+        "nearest_golden_id": "q30",
+        "nearest_golden_question": "Which FAST-NUCES campuses provide an in-campus hostel facility?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.9133,
+        "covered": true
+      },
+      {
+        "id": "lq31",
+        "query": "What are the hostel curfew timings for female students?",
+        "domain": "out_of_domain",
+        "topic": "hostel",
+        "nearest_golden_id": "q16",
+        "nearest_golden_question": "How do undergraduate students book an on-campus hostel room at FAST Islamabad?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.6183,
+        "covered": false
+      },
+      {
+        "id": "lq32",
+        "query": "What time does the university bus leave campus in the evening?",
+        "domain": "out_of_domain",
+        "topic": "transport",
+        "nearest_golden_id": "q28",
+        "nearest_golden_question": "At what times do the university shuttle buses depart from campus in the afternoon?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.8984,
+        "covered": true
+      },
+      {
+        "id": "lq33",
+        "query": "How do I register for the point (shuttle) service and get a bus pass?",
+        "domain": "out_of_domain",
+        "topic": "transport",
+        "nearest_golden_id": "q29",
+        "nearest_golden_question": "Where and when must students register to use the university transport facility?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.6633,
+        "covered": true
+      },
+      {
+        "id": "lq34",
+        "query": "Is there a university shuttle route from Rawalpindi Saddar?",
+        "domain": "out_of_domain",
+        "topic": "transport",
+        "nearest_golden_id": "q28",
+        "nearest_golden_question": "At what times do the university shuttle buses depart from campus in the afternoon?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.6361,
+        "covered": true
+      },
+      {
+        "id": "lq35",
+        "query": "When will the final exam date sheet be released?",
+        "domain": "out_of_domain",
+        "topic": "exam_schedule",
+        "nearest_golden_id": "q33",
+        "nearest_golden_question": "When will the final examination date sheet for this semester be published?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.9198,
+        "covered": true
+      },
+      {
+        "id": "lq36",
+        "query": "What should I bring with me to the final exam hall?",
+        "domain": "out_of_domain",
+        "topic": "exam_schedule",
+        "nearest_golden_id": "q32",
+        "nearest_golden_question": "What documents must students bring to mid-term and final examination halls?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.8475,
+        "covered": true
+      },
+      {
+        "id": "lq37",
+        "query": "When do the midterm exams start this fall semester?",
+        "domain": "out_of_domain",
+        "topic": "exam_schedule",
+        "nearest_golden_id": "q33",
+        "nearest_golden_question": "When will the final examination date sheet for this semester be published?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.6654,
+        "covered": true
+      },
+      {
+        "id": "lq38",
+        "query": "What are the library timings on Saturday?",
+        "domain": "out_of_domain",
+        "topic": "library",
+        "nearest_golden_id": "q31",
+        "nearest_golden_question": "Until what time do the library reading halls stay open during final examination weeks?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.6743,
+        "covered": true
+      },
+      {
+        "id": "lq39",
+        "query": "How many books can I borrow from the library and for how many days?",
+        "domain": "out_of_domain",
+        "topic": "library",
+        "nearest_golden_id": "q22",
+        "nearest_golden_question": "What are the penalty rules and fine amounts if a student damages library books or fails to return shuttle passes?",
+        "nearest_golden_file": "/Users/macbookprom2/Desktop/RAHBAR-impl/eval/golden.jsonl",
+        "score": 0.5808,
+        "covered": false
+      },
+      {
+        "id": "lq40",
+        "query": "Can I access IEEE Xplore from home through the university VPN?",
+        "domain": "out_of_domain",
+        "topic": "library",
+        "nearest_golden_id": "q29",
+        "nearest_golden_question": "Where and when must students register to use the university transport facility?",
+        "nearest_golden_file": "eval/golden_additions_e4.jsonl",
+        "score": 0.5847,
+        "covered": false
+      }
+    ]
+  },
+  "passed": true,
+  "result_file": "eval/results/e_rerun/coverage_after_20261128_155805.json"
+}

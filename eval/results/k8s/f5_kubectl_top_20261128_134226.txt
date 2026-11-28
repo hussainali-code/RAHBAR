@@ -1,0 +1,250 @@
+# sample 1 2026-11-28T13:42:26Z
+api-5dbcb98496-5s7sk             api      47m   179Mi   
+chroma-0                         chroma   20m   178Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     6m    40Mi    
+ui-6c8946576b-6gxkp              ui       1m    4Mi     
+# sample 2 2026-11-28T13:42:58Z
+api-5dbcb98496-5s7sk             api      59m   186Mi   
+chroma-0                         chroma   33m   190Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     14m   39Mi    
+ui-6c8946576b-6gxkp              ui       3m    3Mi     
+# sample 3 2026-11-28T13:43:31Z
+api-5dbcb98496-5s7sk             api      59m   186Mi   
+chroma-0                         chroma   33m   190Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     14m   39Mi    
+ui-6c8946576b-6gxkp              ui       3m    3Mi     
+# sample 4 2026-11-28T13:44:03Z
+api-5dbcb98496-5s7sk             api      132m   197Mi   
+chroma-0                         chroma   58m    200Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m     0Mi     
+eval-hnknc                       eval     28m    39Mi    
+ui-6c8946576b-6gxkp              ui       3m     3Mi     
+# sample 5 2026-11-28T13:44:36Z
+api-5dbcb98496-5s7sk             api      132m   197Mi   
+chroma-0                         chroma   58m    200Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m     0Mi     
+eval-hnknc                       eval     28m    39Mi    
+ui-6c8946576b-6gxkp              ui       3m     3Mi     
+# sample 6 2026-11-28T13:45:07Z
+api-5dbcb98496-5s7sk             api      85m   202Mi   
+chroma-0                         chroma   52m   214Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     15m   39Mi    
+ui-6c8946576b-6gxkp              ui       2m    3Mi     
+# sample 7 2026-11-28T13:45:39Z
+api-5dbcb98496-5s7sk             api      85m   202Mi   
+chroma-0                         chroma   52m   214Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     15m   39Mi    
+ui-6c8946576b-6gxkp              ui       2m    3Mi     
+# sample 8 2026-11-28T13:46:10Z
+api-5dbcb98496-5s7sk             api      61m   209Mi   
+chroma-0                         chroma   32m   224Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     30m   39Mi    
+ui-6c8946576b-6gxkp              ui       1m    3Mi     
+# sample 9 2026-11-28T13:46:42Z
+api-5dbcb98496-5s7sk             api      61m   209Mi   
+chroma-0                         chroma   32m   224Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     30m   39Mi    
+ui-6c8946576b-6gxkp              ui       1m    3Mi     
+# sample 10 2026-11-28T13:47:13Z
+api-5dbcb98496-5s7sk             api      97m   218Mi   
+chroma-0                         chroma   62m   235Mi   
+datalake-shell-cffdbdd4b-ldpwm   shell    0m    0Mi     
+eval-hnknc                       eval     16m   39Mi    
+ui-6c8946576b-6gxkp              ui       2m    3Mi     
+# sample 11 2026-11-28T13:47:46Z
+api-5dbcb98496-5s7sk   api      97m   218Mi   
+chroma-0               chroma   62m   235Mi   
+eval-hnknc             eval     16m   39Mi    
+ui-6c8946576b-6gxkp    ui       2m    3Mi     
+# sample 12 2026-11-28T13:48:17Z
+api-5dbcb98496-5s7sk             api      126m   229Mi   
+chroma-0                         chroma   61m    249Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    9m     0Mi     
+eval-hnknc                       eval     21m    39Mi    
+ui-6c8946576b-6gxkp              ui       2m     3Mi     
+# sample 13 2026-11-28T13:48:48Z
+api-5dbcb98496-5s7sk             api      126m   229Mi   
+chroma-0                         chroma   61m    249Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    9m     0Mi     
+eval-hnknc                       eval     21m    39Mi    
+ui-6c8946576b-6gxkp              ui       2m     3Mi     
+# sample 14 2026-11-28T13:49:20Z
+api-5dbcb98496-5s7sk             api      66m   235Mi   
+chroma-0                         chroma   38m   260Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    3m    0Mi     
+eval-hnknc                       eval     28m   39Mi    
+ui-6c8946576b-6gxkp              ui       3m    3Mi     
+# sample 15 2026-11-28T13:49:51Z
+api-5dbcb98496-5s7sk             api      89m   245Mi   
+chroma-0                         chroma   61m   272Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m    0Mi     
+eval-hnknc                       eval     10m   39Mi    
+ui-6c8946576b-6gxkp              ui       2m    3Mi     
+# sample 16 2026-11-28T13:50:29Z
+error: Metrics API not available
+# sample 17 2026-11-28T13:51:02Z
+error: Metrics API not available
+# sample 18 2026-11-28T13:51:33Z
+Unable to connect to the server: net/http: TLS handshake timeout
+# sample 19 2026-11-28T13:52:17Z
+error: Metrics API not available
+# sample 20 2026-11-28T13:52:48Z
+error: Metrics API not available
+# sample 21 2026-11-28T13:53:19Z
+error: Metrics API not available
+# sample 22 2026-11-28T13:53:52Z
+error: Metrics API not available
+# sample 23 2026-11-28T13:54:26Z
+api-5dbcb98496-5s7sk             api      242m   88Mi   
+chroma-0                         chroma   113m   33Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m     0Mi    
+ui-6c8946576b-6gxkp              ui       3m     3Mi    
+# sample 24 2026-11-28T13:54:57Z
+api-58dcb879ff-m9q7g             api      366m   64Mi   
+api-5dbcb98496-5s7sk             api      55m    95Mi   
+chroma-0                         chroma   198m   22Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m     0Mi    
+ui-6c8946576b-6gxkp              ui       3m     3Mi    
+# sample 25 2026-11-28T13:55:27Z
+api-58dcb879ff-m9q7g             api      366m   64Mi   
+chroma-0                         chroma   198m   22Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m     0Mi    
+ui-6c8946576b-6gxkp              ui       3m     3Mi    
+# sample 26 2026-11-28T13:55:58Z
+api-58dcb879ff-m9q7g             api      16m   72Mi   
+chroma-0                         chroma   15m   32Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m    0Mi    
+eval-psdf2                       eval     23m   33Mi   
+ui-6c8946576b-6gxkp              ui       1m    3Mi    
+# sample 27 2026-11-28T13:56:29Z
+api-58dcb879ff-m9q7g             api      16m   72Mi   
+chroma-0                         chroma   15m   32Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m    0Mi    
+eval-psdf2                       eval     23m   33Mi   
+ui-6c8946576b-6gxkp              ui       1m    3Mi    
+# sample 28 2026-11-28T13:57:01Z
+api-58dcb879ff-m9q7g             api      16m   72Mi   
+chroma-0                         chroma   15m   32Mi   
+datalake-shell-cffdbdd4b-fk22h   shell    0m    0Mi    
+eval-psdf2                       eval     23m   33Mi   
+ui-6c8946576b-6gxkp              ui       1m    3Mi    
+# sample 29 2026-11-28T13:57:37Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 30 2026-11-28T13:58:09Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 31 2026-11-28T13:58:47Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 32 2026-11-28T13:59:22Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 33 2026-11-28T13:59:54Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 34 2026-11-28T14:00:29Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 35 2026-11-28T14:01:00Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 36 2026-11-28T14:01:32Z
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get pods.metrics.k8s.io)
+# sample 37 2026-11-28T14:02:04Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 38 2026-11-28T14:02:35Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 39 2026-11-28T14:03:05Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 40 2026-11-28T14:03:36Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 41 2026-11-28T14:04:06Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 42 2026-11-28T14:04:36Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 43 2026-11-28T14:05:06Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 44 2026-11-28T14:05:37Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 45 2026-11-28T14:06:07Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 46 2026-11-28T14:39:30Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 47 2026-11-28T14:40:00Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 48 2026-11-28T14:54:23Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 49 2026-11-28T14:54:54Z
+The connection to the server 127.0.0.1:56633 was refused - did you specify the right host or port?
+# sample 50 2026-11-28T14:55:24Z
+error: Metrics API not available
+# sample 51 2026-11-28T14:55:54Z
+error: Metrics API not available
+# sample 52 2026-11-28T14:56:25Z
+error: Metrics API not available
+# sample 53 2026-11-28T14:57:01Z
+api-58dcb879ff-m9q7g             api      28m   68Mi   
+chroma-0                         chroma   9m    70Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     36m   35Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 54 2026-11-28T14:57:31Z
+api-58dcb879ff-m9q7g             api      28m   68Mi   
+chroma-0                         chroma   9m    70Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     36m   35Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 55 2026-11-28T14:58:01Z
+api-58dcb879ff-m9q7g             api      19m   79Mi   
+chroma-0                         chroma   8m    82Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     2m    34Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 56 2026-11-28T14:58:32Z
+api-58dcb879ff-m9q7g             api      19m   79Mi   
+chroma-0                         chroma   8m    82Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     2m    34Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 57 2026-11-28T14:59:02Z
+api-58dcb879ff-m9q7g             api      17m   87Mi   
+chroma-0                         chroma   5m    94Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     3m    34Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 58 2026-11-28T14:59:32Z
+api-58dcb879ff-m9q7g             api      17m   87Mi   
+chroma-0                         chroma   5m    94Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi    
+eval-xrv8b                       eval     3m    34Mi   
+ui-6c8946576b-6gxkp              ui       1m    11Mi   
+# sample 59 2026-11-28T15:00:02Z
+api-58dcb879ff-m9q7g             api      17m   96Mi    
+chroma-0                         chroma   6m    104Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi     
+eval-xrv8b                       eval     2m    34Mi    
+ui-6c8946576b-6gxkp              ui       1m    11Mi    
+# sample 60 2026-11-28T15:00:32Z
+api-58dcb879ff-m9q7g             api      17m   96Mi    
+chroma-0                         chroma   6m    104Mi   
+datalake-shell-cffdbdd4b-7r2zr   shell    0m    3Mi     
+eval-xrv8b                       eval     2m    34Mi    
+ui-6c8946576b-6gxkp              ui       1m    11Mi    
+# peak per pod/container (cpu millicores, memory MiB)
+Error/from                                                   cpu_peak=m mem_peak=Mi
+The/connection                                               cpu_peak=m mem_peak=Mi
+Unable/to                                                    cpu_peak=m mem_peak=Mi
+api-58dcb879ff-m9q7g/api                                     cpu_peak=366m mem_peak=96Mi
+api-5dbcb98496-5s7sk/api                                     cpu_peak=242m mem_peak=245Mi
+chroma-0/chroma                                              cpu_peak=198m mem_peak=272Mi
+datalake-shell-cffdbdd4b-7r2zr/shell                         cpu_peak=m mem_peak=3Mi
+datalake-shell-cffdbdd4b-fk22h/shell                         cpu_peak=9m mem_peak=Mi
+datalake-shell-cffdbdd4b-ldpwm/shell                         cpu_peak=m mem_peak=Mi
+error:/Metrics                                               cpu_peak=m mem_peak=Mi
+eval-hnknc/eval                                              cpu_peak=30m mem_peak=40Mi
+eval-psdf2/eval                                              cpu_peak=23m mem_peak=33Mi
+eval-xrv8b/eval                                              cpu_peak=36m mem_peak=35Mi
+ui-6c8946576b-6gxkp/ui                                       cpu_peak=3m mem_peak=11Mi
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   528m         8%       2502Mi          36%         

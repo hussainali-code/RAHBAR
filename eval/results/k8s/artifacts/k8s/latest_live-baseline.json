@@ -1,0 +1,5 @@
+{
+  "result": "/artifacts/results/k8s/live-baseline_20261128_145620/eval_run_20261128_150928_judge_audit.json",
+  "api": "http://api:8000",
+  "stamp": "20261128_145620"
+}

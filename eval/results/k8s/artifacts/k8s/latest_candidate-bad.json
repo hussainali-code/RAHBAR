@@ -1,0 +1,5 @@
+{
+  "result": "/artifacts/results/k8s/candidate-bad_20261128_151400/eval_run_20261128_151409.json",
+  "api": "http://api-candidate:8000",
+  "stamp": "20261128_151400"
+}
