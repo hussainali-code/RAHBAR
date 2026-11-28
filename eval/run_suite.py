@@ -387,6 +387,12 @@ def main() -> int:
     parser.add_argument("--judge-url", default="http://localhost:11434")
     parser.add_argument("--judge-model", default="llama3.2:3b")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--pointer-file",
+        type=Path,
+        default=HERE / "part_b_results.json",
+        help="where to record the latest result path (the k8s Job points this at the results volume)",
+    )
     args = parser.parse_args()
 
     questions = load_golden(args.golden)
@@ -426,7 +432,7 @@ def main() -> int:
     out_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     summary_path = args.out_dir / f"evaluation_summary_{stamp}.md"
     summary_path.write_text(render_summary(result), encoding="utf-8")
-    (HERE / "part_b_results.json").write_text(
+    args.pointer_file.write_text(
         json.dumps(
             {"latest_result": str(out_path), "generated_at": result["generated_at"]},
             indent=2,
