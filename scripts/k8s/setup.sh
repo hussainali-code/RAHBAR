@@ -13,12 +13,13 @@ if ! minikube status >/dev/null 2>&1; then
 fi
 run minikube addons enable metrics-server
 
-# Build straight into minikube's Docker daemon: no second copy of each image on disk.
-eval "$(minikube docker-env)"
-run docker build -t rahbar-api:dev "$ROOT/api"
-run docker build -f "$ROOT/indexer/Dockerfile" -t rahbar-indexer:dev "$ROOT"
-run docker build -t rahbar-ui:dev "$ROOT/ui"
-run docker build -t rahbar-eval:dev "$ROOT/eval"
+# Build straight into the minikube node (works for the containerd and docker runtimes):
+# no second copy of each image on the host and no `minikube image load` step.
+cd "$ROOT"
+run minikube image build -t rahbar-api:dev api
+run minikube image build -t rahbar-indexer:dev -f indexer/Dockerfile .
+run minikube image build -t rahbar-ui:dev ui
+run minikube image build -t rahbar-eval:dev eval
 
 run kubectl apply -k "$ROOT/k8s/overlays/local"
 run kubectl rollout status statefulset/chroma -n "$NS" --timeout=300s

@@ -37,3 +37,7 @@ eval/run_*.log
 # macOS
 .DS_Store
 ._*
+
+# Generated report build files (rebuild with docs/report/build_report.py)
+docs/report/report_built.html
+docs/report/appendix/

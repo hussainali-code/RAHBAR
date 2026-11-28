@@ -8,7 +8,8 @@ stamp() { date -u +%Y%m%d_%H%M%S; }
 
 # Print the command, run it, and append both to an evidence log ($LOG) when set.
 run() {
-  echo "\$ $*"
+  # The echoed command goes to stderr so `run ... | kubectl apply -f -` stays valid YAML.
+  echo "\$ $*" >&2
   if [ -n "${LOG:-}" ]; then
     { echo "\$ $*"; } >> "$LOG"
     "$@" 2>&1 | tee -a "$LOG"

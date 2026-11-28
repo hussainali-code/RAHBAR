@@ -24,10 +24,11 @@ fi
 val() { kubectl get deployment api-candidate -n "$NS" -o jsonpath="{.spec.template.spec.containers[0].env[?(@.name==\"$1\")].value}"; }
 TOP_K=$(val TOP_K); COLL=$(val CHROMA_COLLECTION); EMB=$(val EMBED_MODEL)
 echo "gate PASS -> releasing TOP_K=$TOP_K collection=$COLL embed=$EMB to live" | tee -a "$LOG"
-# Annotate first so the new ReplicaSet records the change cause in rollout history.
+# Change the pod template first, then annotate: the change-cause is copied to the NEW
+# ReplicaSet (annotating first would relabel the current revision instead).
+run kubectl set env deployment/api -n "$NS" TOP_K="$TOP_K" CHROMA_COLLECTION="$COLL" EMBED_MODEL="$EMB"
 run kubectl annotate deployment/api -n "$NS" --overwrite \
   kubernetes.io/change-cause="release C1 candidate: TOP_K=$TOP_K collection=$COLL embed=$EMB (gate PASS)"
-run kubectl set env deployment/api -n "$NS" TOP_K="$TOP_K" CHROMA_COLLECTION="$COLL" EMBED_MODEL="$EMB"
 run kubectl rollout status deployment/api -n "$NS" --timeout=300s
 run kubectl rollout history deployment/api -n "$NS"
 echo "log saved to $LOG"
