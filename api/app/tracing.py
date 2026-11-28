@@ -10,8 +10,38 @@ from typing import Any
 from .config import Settings
 from .schemas import Passage
 
+_EMBED_DIGESTS: dict[tuple[str, str], str] = {}
+
+
 def trace_enabled() -> bool:
     return bool(os.environ.get("TRACE_LOG_PATH"))
+
+
+def embedding_version(settings: Settings) -> str:
+    """Return "<model>@<digest>" for the pinned embedding model.
+
+    The digest comes from Ollama's /api/tags, so a trace records the exact model
+    build and not only its name. Only successful lookups are cached; if Ollama
+    cannot be asked, the bare model name is returned (the old behaviour).
+    """
+    key = (settings.ollama_url, settings.embed_model)
+    if key in _EMBED_DIGESTS:
+        return _EMBED_DIGESTS[key]
+    try:
+        import httpx
+
+        resp = httpx.get(f"{settings.ollama_url}/api/tags", timeout=2.0)
+        resp.raise_for_status()
+        wanted = settings.embed_model
+        for model in resp.json().get("models", []):
+            name = str(model.get("name", ""))
+            if name == wanted or name == f"{wanted}:latest" or name.split(":")[0] == wanted:
+                version = f"{name}@{str(model.get('digest', ''))[:12]}"
+                _EMBED_DIGESTS[key] = version
+                return version
+    except Exception:
+        pass
+    return settings.embed_model
 
 
 def emit_trace(
@@ -26,6 +56,7 @@ def emit_trace(
     latency_ms: dict[str, float],
     cache_hit: bool,
     trace_id: str,
+    index_version: str | None = None,
 ) -> None:
     log_path = os.environ.get("TRACE_LOG_PATH")
     if not log_path:
@@ -36,8 +67,11 @@ def emit_trace(
         "user_query": question,
         "rewritten_query": None,
         "embedding_model": settings.embed_model,
-        "embedding_version": settings.embed_model,
+        "embedding_version": embedding_version(settings),
         "collection": settings.collection,
+        "collection_index_version": index_version,
+        "release_track": os.environ.get("RELEASE_TRACK"),
+        "pod": os.environ.get("HOSTNAME"),
         "retrieved": [
             {
                 "chunk_id": p.chunk_id,

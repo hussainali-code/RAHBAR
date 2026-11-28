@@ -87,6 +87,7 @@ def answer_question(
                     },
                     cache_hit=True,
                     trace_id=rid,
+                    index_version=cache_namespace,
                 )
             return AskResponse(**cached)
 
@@ -229,6 +230,7 @@ def answer_question(
             },
             cache_hit=False,
             trace_id=rid,
+            index_version=cache_namespace,
         )
 
     return result
